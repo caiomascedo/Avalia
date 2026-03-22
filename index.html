@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <title>Avaliações Físicas - Caio Macêdo</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    /* ===== ESTILOS COMPLETOS (MANTIDOS) ===== */
+    @page { size: A4; margin: 1.8cm 2cm; }
+    * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 12pt; color: #1a1a1a; line-height: 1.55; margin: 0; padding: 25px 0 80px; background: #ffffff; transition: background-color 0.3s, color 0.3s; -webkit-overflow-scrolling: touch; overflow-y: auto; }
+    body.dark-theme { background: #0a0a0a; color: #e0e0e0; }
+    .container { max-width: 17.5cm; margin: 0 auto; background: inherit; transition: background-color 0.3s; transform: translateZ(0); -webkit-transform: translateZ(0); }
+    .header-principal { text-align: center; margin-bottom: 25px; padding: 20px 0 15px; background: linear-gradient(to bottom, #f8f9fa, #ffffff); border-bottom: 3px solid #e63939; border-radius: 8px 8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .header-principal img.logo { max-width: 180px; height: auto; margin-bottom: 10px; filter: brightness(0.9); }
+    body.dark-theme .header-principal img.logo { filter: brightness(1.2); }
+    .header-principal h1 { font-size: 18pt; color: #1a1a1a; margin: 5px 0 2px 0; font-weight: 600; }
+    .header-principal .subtitulo { color: #666666; font-size: 11pt; margin: 0; }
+    .avaliacao { background: #ffffff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 15px; margin-bottom: 25px; page-break-inside: avoid; box-shadow: 0 4px 12px rgba(0,0,0,0.08); position: relative; transition: all 0.3s; }
+    .avaliacao-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; flex-wrap: wrap; gap: 8px; }
+    .avaliacao-header h2 { margin: 0; font-size: 14pt; color: #1a1a1a; font-weight: 600; }
+    .data-avaliacao { font-size: 11pt; color: #666666; }
+    .btn-remover { position: absolute; top: 8px; right: 8px; background: #e63939; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.3s; z-index: 10; }
+    .btn-remover:active { background: #ff4444; transform: scale(0.95); }
+    .dados-pessoais { display: flex; justify-content: space-between; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 10.5pt; border: 1px solid #e0e0e0; line-height: 1.6; flex-wrap: wrap; gap: 10px; }
+    .col { width: 48%; }
+    h3 { font-size: 13pt; color: #1a1a1a; margin: 15px 0 8px 0; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; }
+    h3:hover .btn-toggle-section { background: #e0e0e0; }
+    .btn-toggle-section { background: #f0f0f0; color: #1a1a1a; border: none; border-radius: 20px; padding: 4px 14px; font-size: 10pt; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.3s; }
+    .btn-toggle-section:active { background: #e0e0e0; transform: scale(0.95); }
+    .btn-toggle-section.expanded { background: #e63939; color: white; }
+    .section-content { display: block; }
+    .section-content.hidden { display: none; }
+    body.dark-theme .header-principal { background: linear-gradient(to bottom, #1a1a1a, #0a0a0a); border-bottom: 3px solid #e63939; }
+    body.dark-theme .header-principal h1, body.dark-theme .header-principal .subtitulo { color: #ffffff; }
+    body.dark-theme .avaliacao { background: #141414; border-color: #444; }
+    body.dark-theme .avaliacao-header h2 { color: #fff; }
+    body.dark-theme .data-avaliacao { color: #aaa; }
+    body.dark-theme .dados-pessoais { background: #1f1f1f; border-color: #444; color: #fff; }
+    body.dark-theme h3 { color: #fff; border-bottom-color: #555; }
+    body.dark-theme table th { background: #222; color: #fff; }
+    body.dark-theme table td { background: #0f0f0f; color: #fff; }
+    body.dark-theme .btn-toggle-section { background: #333; color: #fff; }
+    body.dark-theme .btn-toggle-section.expanded { background: #e63939; }
+    body.dark-theme .foto-item { background: #1a1a1a; border-color: #444; }
+    body.dark-theme .resumo-rapido { background: #1a1a1a; border-color: #444; }
+    body.dark-theme .resumo-rapido textarea { background: #0f0f0f; color: #fff; border-color: #555; }
+    body.dark-theme .assinatura { color: #ccc; }
+    body.dark-theme .toolbar { background: rgba(20,20,20,0.98); border-top-color: #444; }
+    body.dark-theme .toolbar button { background: #333; }
+    body.dark-theme .toolbar button.pdf { background: #dc3545; }
+    body.dark-theme .toolbar button.pdf-postural { background: #17a2b8; }
+    body.dark-theme .modal-preview { background: #1a1a1a; border-color: #444; color: #fff; }
+    body.dark-theme .modal-preview div[style*="background: #f0f0f0"] { background: #333 !important; }
+    body.dark-theme .classificacao-badge { background: #333 !important; color: #ddd !important; }
+    .btn-theme { position: fixed; top: 10px; right: 10px; background: #f0f0f0; color: #1a1a1a; border: none; border-radius: 30px; padding: 6px 14px; font-size: 10pt; cursor: pointer; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 5px; transition: all 0.3s; }
+    .btn-theme:active { transform: scale(0.95); }
+    body.dark-theme .btn-theme { background: #333; color: white; }
+    .fotos-container { display: none; margin: 10px 0 15px; }
+    .fotos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .foto-item { display: flex; flex-direction: column; align-items: center; background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 10px; padding: 10px; position: relative; cursor: pointer; }
+    .foto-item img { width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; border: 2px solid #ddd; border-radius: 8px; background: #f0f0f0; margin-bottom: 8px; max-height: 220px; pointer-events: none; }
+    .foto-actions-mini { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); padding: 8px 12px; border-radius: 40px; backdrop-filter: blur(8px); z-index: 10; }
+    .foto-item.active .foto-actions-mini { display: flex; }
+    .foto-actions-mini button { background: #333; color: white; border: none; border-radius: 30px; min-width: 44px; height: 40px; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-weight: 500; }
+    .foto-actions-mini button:active { transform: scale(0.92); }
+    .foto-actions-mini button.camera { background: #2196F3; }
+    .foto-actions-mini button.gallery { background: #4CAF50; }
+    .foto-actions-mini button.link { background: #9C27B0; }
+    .foto-actions-mini button.ia { background: #e63939; }
+    .foto-actions-mini button.salvar-foto { background: #28a745; }
+    .foto-actions-mini button.apagar-foto { background: #dc3545; }
+    .foto-actions-mini button.upload { background: #17a2b8; }
+    .resumo-rapido { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; margin: 10px 0; }
+    .resumo-rapido textarea { width: 100%; background: #ffffff; border: 1px solid #ddd; border-radius: 6px; padding: 12px; color: #1a1a1a; font-family: inherit; font-size: 11pt; resize: vertical; min-height: 100px; transition: border 0.3s; -webkit-appearance: none; }
+    .resumo-rapido textarea:focus { outline: none; border-color: #e63939; }
+    .resumo-rapido label { display: block; margin-bottom: 5px; color: #333; font-weight: bold; font-size: 11pt; }
+    .foto-upload-input { display: none; }
+    .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #e63939; border-radius: 50%; border-top-color: transparent; animation: spin 1s linear infinite; margin: 5px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tabelas-lado { display: flex; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; }
+    .tabelas-lado > div { flex: 1; min-width: 280px; }
+    table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+    th, td { padding: 6px 6px; border: 1px solid #e0e0e0; text-align: left; }
+    th { background: #f0f0f0; color: #1a1a1a; font-weight: 600; font-size: 9.5pt; user-select: none; }
+    td { background: #ffffff; }
+    td[contenteditable="true"] { background: #fff; cursor: text; }
+    .comparativo-cell { text-align: right; font-weight: bold; width: 45px; white-space: nowrap; font-size: 9pt; }
+    .positivo { color: #28a745; }
+    .negativo { color: #dc3545; }
+    .neutro { color: #6c757d; }
+    .classificacao-badge { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 7.5pt; font-weight: bold; margin-left: 4px; background: #f0f0f0; color: #555; }
+    .badge-otimo { background: #28a745; color: white; }
+    .badge-bom { background: #5cb85c; color: white; }
+    .badge-normal { background: #5bc0de; color: white; }
+    .badge-medio { background: #f0ad4e; color: white; }
+    .badge-ruim { background: #d9534f; color: white; }
+    .badge-obesidade { background: #e63939; color: white; }
+    .badge-saudavel { background: #28a745; color: white; }
+    .badge-risco { background: #f0ad4e; color: white; }
+    .badge-baixo { background: #6c757d; color: white; }
+    .btn-adicionar { display: block; margin: 20px auto; padding: 12px 25px; background: #e63939; color: #fff; border: none; border-radius: 8px; font-size: 12pt; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(230, 57, 57, 0.3); transition: all 0.3s; width: 90%; max-width: 250px; }
+    .btn-adicionar:active { transform: scale(0.97); background: #cc0000; }
+    .assinatura { margin-top: 20px; text-align: right; font-size: 10pt; color: #666; }
+    .toolbar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; padding: 8px; background: rgba(255,255,255,0.98); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid #e0e0e0; z-index: 9999; flex-wrap: wrap; }
+    .toolbar button { background: #333; color: white; border: none; border-radius: 25px; padding: 8px 10px; font-size: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex: 1; max-width: 85px; transition: all 0.3s; }
+    .toolbar button:active { transform: scale(0.95); }
+    .toolbar button.salvar { background: #28a745; }
+    .toolbar button.carregar { background: #007bff; }
+    .toolbar button.botao-ia { background: #9C27B0; }
+    .toolbar button.setedobras { background: #fd7e14; }
+    .toolbar button.pdf { background: #dc3545; }
+    .toolbar button.pdf-postural { background: #17a2b8; }
+    .toolbar button.limpar { background: #e63939; }
+    .toolbar button.backup-total { background: #17a2b8; }
+    .modal-preview { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #ffffff; padding: 20px; border-radius: 15px; z-index: 10001; width: 90%; max-width: 500px; border: 2px solid #e63939; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+    .modal-preview h3 { color: #1a1a1a; margin-bottom: 15px; text-align: center; font-size: 13pt; border-bottom: none; }
+    .modal-preview img { max-width: 100%; max-height: 200px; margin-bottom: 15px; border-radius: 8px; }
+    .modal-preview button { flex: 1; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 5px; }
+    .modal-preview .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+    .modal-preview .info-label { font-weight: bold; color: #e63939; }
+    .modal-preview .info-value { font-weight: bold; }
+    .modal-preview .info-reference { font-size: 9pt; color: #666; }
+    body.dark-theme .modal-preview .info-row { border-bottom-color: #444; }
+    body.dark-theme .modal-preview .info-reference { color: #aaa; }
+    .save-notification { position: fixed; top: 20px; right: 20px; background: #ffffff; color: #28a745; padding: 8px 16px; border-radius: 6px; font-size: 10pt; border-left: 4px solid #28a745; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000; opacity: 0; transition: opacity 0.3s; font-weight: bold; }
+    body.dark-theme .save-notification { background: #333; color: #4ade80; border-left-color: #4ade80; }
+    @media (max-width: 480px) { 
+      body { font-size: 11pt; padding: 15px 0 80px; } 
+      .container { padding: 0 10px; } 
+      .avaliacao { padding: 12px; } 
+      .dados-pessoais { flex-direction: column; gap: 8px; font-size: 10pt; } 
+      .col { width: 100%; text-align: left !important; } 
+      .tabelas-lado { flex-direction: column; gap: 15px; } 
+      table { font-size: 9pt; } 
+      th, td { padding: 5px 4px; } 
+      .comparativo-cell { width: 35px; font-size: 8.5pt; } 
+      .fotos-grid { grid-template-columns: 1fr; gap: 10px; } 
+      .foto-item img { max-height: 280px; } 
+      .foto-actions-mini button { min-width: 38px; height: 36px; font-size: 12px; padding: 0 8px; } 
+      .toolbar button { padding: 6px 6px; font-size: 9px; max-width: 70px; } 
+      .btn-theme { top: 8px; right: 8px; padding: 5px 10px; font-size: 9pt; } 
+      .classificacao-badge { font-size: 7pt; padding: 1px 4px; } 
+      h3 { font-size: 12pt; }
+      .modal-preview { width: 95%; padding: 15px; }
+      .resumo-rapido textarea { min-height: 80px; }
+    }
+    @media (min-width: 481px) and (max-width: 768px) {
+      .fotos-grid { grid-template-columns: repeat(2, 1fr); }
+      .foto-item img { max-height: 260px; }
+    }
+    @media (min-width: 769px) {
+      .fotos-grid { grid-template-columns: repeat(3, 1fr); }
+      .foto-item img { max-height: 220px; }
+    }
+    /* Anamnese */
+    .anamnese-container { margin-top: 20px; }
+    .anamnese-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .anamnese-field { display: flex; flex-direction: column; gap: 4px; }
+    .anamnese-field label { font-weight: bold; font-size: 10pt; color: #666; }
+    .anamnese-field textarea, .anamnese-field input { padding: 6px; border-radius: 6px; border: 1px solid #ddd; font-family: inherit; font-size: 10pt; resize: vertical; background: #fff; }
+    body.dark-theme .anamnese-field textarea, body.dark-theme .anamnese-field input { background: #0f0f0f; border-color: #555; color: #fff; }
+    @media (max-width: 768px) { .anamnese-fields { grid-template-columns: 1fr; } }
+    /* Lista de clientes */
+    .clientes-container {
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .clientes-container input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 20px;
+      border: 1px solid #ddd;
+      font-size: 12pt;
+    }
+    .clientes-container button {
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 16px;
+    }
+    .lista-clientes {
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      border: 1px solid #ddd;
+    }
+    .cliente-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+    .cliente-item:hover { background: #f0f0f0; }
+    .cliente-item .nome { font-weight: bold; }
+    .cliente-item .data { font-size: 10pt; color: #666; }
+    .cliente-item .acoes button {
+      background: none;
+      border: none;
+      font-size: 14pt;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    body.dark-theme .clientes-container { background: #1f1f1f; }
+    body.dark-theme .lista-clientes { background: #141414; border-color: #444; }
+    body.dark-theme .cliente-item { border-bottom-color: #333; }
+    body.dark-theme .cliente-item:hover { background: #2a2a2a; }
+  </style>
+</head>
+<body>
+
+<button class="btn-theme" onclick="toggleTheme()">
+  <span id="theme-icon">☀️</span>
+  <span id="theme-text">Tema Claro</span>
+</button>
+
+<div class="container">
+  <div class="header-principal">
+    <img src="https://i.postimg.cc/Td71K1rH/caio-macedo-logo.png" alt="Logo Caio Macêdo" class="logo">
+    <h1>Avaliações Físicas</h1>
+    <p class="subtitulo">Caio Macêdo • CREF 007854-G/PI</p>
+  </div>
+
+  <!-- Barra de clientes -->
+  <div class="clientes-container">
+    <input type="text" id="buscaCliente" placeholder="🔍 Buscar cliente por nome...">
+    <button onclick="novoCliente()">➕ Novo Cliente</button>
+  </div>
+  <div id="listaClientes" class="lista-clientes"></div>
+
+  <!-- AVALIAÇÃO 1 (modelo) -->
+  <div class="avaliacao" id="avaliacao-1">
+    <button class="btn-remover" onclick="removerAvaliacao(this)">✕</button>
+    <div class="avaliacao-header">
+      <h2>Avaliação 1</h2>
+      <span class="data-avaliacao">Data: <span contenteditable="true" id="data-1">19/03/2026</span></span>
+    </div>
+    <div class="dados-pessoais">
+      <div class="col">
+        <strong>Nome:</strong> <span contenteditable="true" id="nome-1" onblur="atualizarNomeCliente()">Digite o nome do cliente</span><br>
+        <strong>Nasc:</strong> <span contenteditable="true" id="nasc-1">00/00/0000</span> • <strong>Idade:</strong> <span contenteditable="true" id="idade-1">30</span> anos<br>
+        <strong>Altura:</strong> <span contenteditable="true" id="altura-1">1,70</span> m • <strong>Peso Ini:</strong> <span contenteditable="true" id="peso-ini-1">70,00</span> kg
+      </div>
+      <div class="col" style="text-align:right">
+        <strong>Caio Macêdo</strong> • CREF 007854-G/PI<br>
+        <span style="font-size: 9pt;">📧 kaiuh100@gmail.com • 📱 86 98879-6410 • 📷 @caiomacedo.personal</span>
+      </div>
+    </div>
+
+    <h3>Fotos<button class="btn-toggle-section" id="btn-toggle-fotos-1">+ Mostrar</button></h3>
+    <div class="fotos-container" id="fotos-container-1">
+      <div class="fotos-grid">
+        <div class="foto-item" onclick="toggleFotoMenu(this)">
+          <img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Frontal" id="img-f1">
+          <div class="foto-actions-mini">
+            <button class="camera" onclick="event.stopPropagation(); abrirCamera(1, 'f')">📷</button>
+            <button class="gallery" onclick="event.stopPropagation(); abrirGaleria(1, 'f')">🖼️</button>
+            <button class="link" onclick="event.stopPropagation(); abrirLink(1, 'f')">🔗</button>
+            <button class="ia" onclick="event.stopPropagation(); analisarPostura(1, 'f')">🤖</button>
+            <button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(1, 'f')">💾</button>
+            <button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(1, 'f')">🗑️</button>
+            <button class="upload" onclick="event.stopPropagation(); uploadFoto(1, 'f')">🌐 Upload</button>
+          </div>
+        </div>
+        <div class="foto-item" onclick="toggleFotoMenu(this)">
+          <img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Lateral" id="img-l1">
+          <div class="foto-actions-mini">
+            <button class="camera" onclick="event.stopPropagation(); abrirCamera(1, 'l')">📷</button>
+            <button class="gallery" onclick="event.stopPropagation(); abrirGaleria(1, 'l')">🖼️</button>
+            <button class="link" onclick="event.stopPropagation(); abrirLink(1, 'l')">🔗</button>
+            <button class="ia" onclick="event.stopPropagation(); analisarPostura(1, 'l')">🤖</button>
+            <button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(1, 'l')">💾</button>
+            <button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(1, 'l')">🗑️</button>
+            <button class="upload" onclick="event.stopPropagation(); uploadFoto(1, 'l')">🌐 Upload</button>
+          </div>
+        </div>
+        <div class="foto-item" onclick="toggleFotoMenu(this)">
+          <img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Dorsal" id="img-d1">
+          <div class="foto-actions-mini">
+            <button class="camera" onclick="event.stopPropagation(); abrirCamera(1, 'd')">📷</button>
+            <button class="gallery" onclick="event.stopPropagation(); abrirGaleria(1, 'd')">🖼️</button>
+            <button class="link" onclick="event.stopPropagation(); abrirLink(1, 'd')">🔗</button>
+            <button class="ia" onclick="event.stopPropagation(); analisarPostura(1, 'd')">🤖</button>
+            <button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(1, 'd')">💾</button>
+            <button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(1, 'd')">🗑️</button>
+            <button class="upload" onclick="event.stopPropagation(); uploadFoto(1, 'd')">🌐 Upload</button>
+          </div>
+        </div>
+      </div>
+      <div class="resumo-rapido"><label>📝 Resumo / Avaliação Postural:</label><textarea placeholder="Observações importantes e análise postural..." id="resumo-1"></textarea></div>
+      <input type="file" id="camera-input-1" class="foto-upload-input" accept="image/*" capture="environment">
+      <input type="file" id="gallery-input-1" class="foto-upload-input" accept="image/*">
+    </div>
+
+    <div class="tabelas-lado">
+      <div>
+        <h3>Composição<button class="btn-toggle-section" id="btn-toggle-comp-1">−</button></h3>
+        <div class="section-content" id="comp-content-1">
+          <table class="comp-table">
+            <tbody>
+               <tr>
+                <th>Peso (kg)</th>
+                <td><span class="classificacao-badge" id="class-peso-1"></span><span contenteditable="true" id="peso-1" onblur="atualizarTudo(1)">70,0</span></td>
+                <td class="comparativo-cell" id="comp-peso-1">—</td>
+               </tr>
+               <tr>
+                <th>IMC</th>
+                <td><span class="classificacao-badge" id="class-imc-1"></span><span id="imc-1">24,2</span></td>
+                <td class="comparativo-cell" id="comp-imc-1">—</td>
+               </tr>
+               <tr>
+                <th>% Gordura corporal</th>
+                <td><span class="classificacao-badge" id="class-gordura-1"></span><span contenteditable="true" id="gordura-1" onblur="atualizarTudo(1)">14,1</span>%</td>
+                <td class="comparativo-cell" id="comp-gordura-1">—</td>
+               </tr>
+               <tr>
+                <th>Gordura visceral</th>
+                <td><span class="classificacao-badge" id="class-visceral-1"></span><span contenteditable="true" id="visceral-1" onblur="atualizarTudo(1)">4,8</span></td>
+                <td class="comparativo-cell" id="comp-visceral-1">—</td>
+               </tr>
+               <tr>
+                <th>Massa Muscular (kg)</th>
+                <td><span class="classificacao-badge" id="class-massamuscular-1"></span><span contenteditable="true" id="massamuscular-1" onblur="atualizarTudo(1)">40,1</span> kg</td>
+                <td class="comparativo-cell" id="comp-massamuscular-1">—</td>
+               </tr>
+               <tr>
+                <th>% Proteína</th>
+                <td><span class="classificacao-badge" id="class-proteina-1"></span><span contenteditable="true" id="proteina-1" onblur="atualizarTudo(1)">16,5</span>%</td>
+                <td class="comparativo-cell" id="comp-proteina-1">—</td>
+               </tr>
+               <tr>
+                <th>% Água corporal</th>
+                <td><span class="classificacao-badge" id="class-agua-1"></span><span contenteditable="true" id="agua-1" onblur="atualizarTudo(1)">55,0</span>%</td>
+                <td class="comparativo-cell" id="comp-agua-1">—</td>
+               </tr>
+               <tr>
+                <th>TMB (kcal)</th>
+                <td><span class="classificacao-badge" id="class-metabolismo-1"></span><span contenteditable="true" id="metabolismo-1" onblur="atualizarTudo(1)">1650</span> kcal</td>
+                <td class="comparativo-cell" id="comp-metabolismo-1">—</td>
+               </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3>Medidas<button class="btn-toggle-section" id="btn-toggle-med-1">−</button></h3>
+        <div class="section-content" id="med-content-1">
+          <table class="medidas-table">
+            <tbody>
+               <tr><th>Peitoral</th><td contenteditable="true" id="med-peitoral-1" onblur="atualizarTudo(1)">100</td><td class="comparativo-cell" id="comp-peitoral-1">—</td></tr>
+               <tr><th>Bíceps D/E</th><td contenteditable="true" id="med-biceps-1" onblur="atualizarTudo(1)">32 / 31</td><td class="comparativo-cell" id="comp-biceps-1">—</td></tr>
+               <tr><th>Barriga</th><td contenteditable="true" id="med-barriga-1" onblur="atualizarTudo(1)">85</td><td class="comparativo-cell" id="comp-barriga-1">—</td></tr>
+               <tr><th>Cintura</th><td contenteditable="true" id="med-cintura-1" onblur="atualizarTudo(1)">82</td><td class="comparativo-cell" id="comp-cintura-1">—</td></tr>
+               <tr><th>Quadril</th><td contenteditable="true" id="med-quadril-1" onblur="atualizarTudo(1)">100</td><td class="comparativo-cell" id="comp-quadril-1">—</td></tr>
+               <tr><th>Coxa D/E</th><td contenteditable="true" id="med-coxa-1" onblur="atualizarTudo(1)">60 / 59</td><td class="comparativo-cell" id="comp-coxa-1">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3>Pregas Cutâneas (7 dobras)<button class="btn-toggle-section" id="btn-toggle-pregas-1">−</button></h3>
+    <div class="section-content" id="pregas-content-1">
+      <table class="pregas-table">
+        <tbody>
+           <tr><th>Tríceps</th><td contenteditable="true" id="prega-triceps-1" onblur="atualizarTudo(1)">28</td><td class="comparativo-cell" id="comp-prega-triceps-1">—</td></tr>
+           <tr><th>Axilar Média</th><td contenteditable="true" id="prega-axilar-1" onblur="atualizarTudo(1)">12</td><td class="comparativo-cell" id="comp-prega-axilar-1">—</td></tr>
+           <tr><th>Tórax</th><td contenteditable="true" id="prega-torax-1" onblur="atualizarTudo(1)">5</td><td class="comparativo-cell" id="comp-prega-torax-1">—</td></tr>
+           <tr><th>Abdominal</th><td contenteditable="true" id="prega-abdominal-1" onblur="atualizarTudo(1)">5</td><td class="comparativo-cell" id="comp-prega-abdominal-1">—</td></tr>
+           <tr><th>Suprailíaca</th><td contenteditable="true" id="prega-suprailiaca-1" onblur="atualizarTudo(1)">10</td><td class="comparativo-cell" id="comp-prega-suprailiaca-1">—</td></tr>
+           <tr><th>Subescapular</th><td contenteditable="true" id="prega-subescapular-1" onblur="atualizarTudo(1)">18</td><td class="comparativo-cell" id="comp-prega-subescapular-1">—</td></tr>
+           <tr><th>Coxa</th><td contenteditable="true" id="prega-coxa-1" onblur="atualizarTudo(1)">18</td><td class="comparativo-cell" id="comp-prega-coxa-1">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Anamnese -->
+    <h3>Anamnese<button class="btn-toggle-section" id="btn-toggle-anamnese-1">+ Mostrar</button></h3>
+    <div class="section-content hidden" id="anamnese-content-1">
+      <div class="anamnese-container">
+        <div class="anamnese-fields">
+          <div class="anamnese-field"><label>Motivo da consulta / Objetivos:</label><textarea rows="2" id="anamnese-motivo-1"></textarea></div>
+          <div class="anamnese-field"><label>Histórico de doenças:</label><textarea rows="2" id="anamnese-doencas-1"></textarea></div>
+          <div class="anamnese-field"><label>Cirurgias anteriores:</label><textarea rows="2" id="anamnese-cirurgias-1"></textarea></div>
+          <div class="anamnese-field"><label>Lesões atuais ou passadas:</label><textarea rows="2" id="anamnese-lesoes-1"></textarea></div>
+          <div class="anamnese-field"><label>Medicamentos em uso:</label><textarea rows="2" id="anamnese-medicamentos-1"></textarea></div>
+          <div class="anamnese-field"><label>Alimentação:</label><textarea rows="2" id="anamnese-alimentacao-1"></textarea></div>
+          <div class="anamnese-field"><label>Atividade física:</label><textarea rows="2" id="anamnese-atividade-1"></textarea></div>
+          <div class="anamnese-field"><label>Qualidade do sono:</label><textarea rows="2" id="anamnese-sono-1"></textarea></div>
+          <div class="anamnese-field"><label>Nível de estresse:</label><input type="text" id="anamnese-estresse-1"></div>
+          <div class="anamnese-field"><label>Hábitos (tabagismo, álcool):</label><textarea rows="2" id="anamnese-habitos-1"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="assinatura" contenteditable="true" id="assinatura-1">Caio Macêdo – CREF 007854-G/PI</div>
+  </div>
+
+  <div id="novas-avaliacoes"></div>
+  <button class="btn-adicionar" onclick="adicionarNovaAvaliacao()">+ Nova Avaliação</button>
+</div>
+
+<div class="toolbar">
+  <button class="salvar" onclick="salvarClienteAtual()">💾 Salvar</button>
+  <button class="backup-total" onclick="exportarBackupCompleto()">☁️ Backup total</button>
+  <button class="carregar" onclick="document.getElementById('fileInput').click()">📂 Carregar</button>
+  <button class="botao-ia" onclick="abrirLeitorIA()">🤖 Ler Foto</button>
+  <button class="setedobras" onclick="mostrarRelatorio7DobrasDetalhado()">📊 7 Dobras</button>
+  <button class="pdf" onclick="gerarPDFNormal()">📄 PDF Normal</button>
+  <button class="pdf-postural" onclick="gerarPDFPostural()">📸 PDF Postural</button>
+  <button class="limpar" onclick="limparTudo()">🗑️ Limpar</button>
+</div>
+
+<input type="file" id="fileInput" accept=".json" style="display: none;">
+
+<script>
+  // ========== CONFIGURAÇÕES ==========
+  const IMGBB_API_KEY = '3b80a6b417fb4266b618d2efc00ac95b';
+
+  // ========== VARIÁVEIS GLOBAIS ==========
+  let count = 1;
+  let temaEscuro = false;
+  let clientes = [];
+  let clienteAtual = null;
+
+  // ========== FUNÇÕES BÁSICAS ==========
+  function toggleTheme() {
+    temaEscuro = !temaEscuro;
+    if (temaEscuro) {
+      document.body.classList.add('dark-theme');
+      document.getElementById('theme-icon').textContent = '🌙';
+      document.getElementById('theme-text').textContent = 'Tema Escuro';
+    } else {
+      document.body.classList.remove('dark-theme');
+      document.getElementById('theme-icon').textContent = '☀️';
+      document.getElementById('theme-text').textContent = 'Tema Claro';
+    }
+    localStorage.setItem('temaEscuro', temaEscuro);
+  }
+
+  function carregarTema() {
+    const salvo = localStorage.getItem('temaEscuro');
+    if (salvo === 'true') {
+      temaEscuro = true;
+      document.body.classList.add('dark-theme');
+      document.getElementById('theme-icon').textContent = '🌙';
+      document.getElementById('theme-text').textContent = 'Tema Escuro';
+    }
+  }
+
+  function toggleFotoMenu(element) {
+    document.querySelectorAll('.foto-item').forEach(item => {
+      if (item !== element) item.classList.remove('active');
+    });
+    element.classList.toggle('active');
+  }
+
+  document.addEventListener('click', function(event) {
+    if (!event.target.closest('.foto-item')) {
+      document.querySelectorAll('.foto-item').forEach(item => item.classList.remove('active'));
+    }
+  });
+
+  function calcularIMC(id) {
+    const altura = parseFloat(document.getElementById(`altura-${id}`)?.textContent?.replace(',', '.'));
+    const peso = parseFloat(document.getElementById(`peso-${id}`)?.textContent?.replace(',', '.'));
+    const imcEl = document.getElementById(`imc-${id}`);
+    if (!isNaN(altura) && !isNaN(peso) && altura > 0 && imcEl) {
+      const imc = peso / (altura * altura);
+      imcEl.textContent = imc.toFixed(1).replace('.', ',');
+      atualizarClassificacoes(id);
+    }
+  }
+
+  function atualizarTudo(id) {
+    calcularIMC(id);
+    atualizarClassificacoes(id);
+    calcularTodosComparativos();
+    autoSave();
+  }
+
+  function toggleFotos(id) {
+    const container = document.getElementById(`fotos-container-${id}`);
+    const btn = document.getElementById(`btn-toggle-fotos-${id}`);
+    if (container && btn) {
+      if (container.style.display === "block") {
+        container.style.display = "none";
+        btn.textContent = "+ Mostrar";
+        btn.classList.remove("expanded");
+      } else {
+        container.style.display = "block";
+        btn.textContent = "− Ocultar";
+        btn.classList.add("expanded");
+        setupFotoListeners(id);
+      }
+    }
+  }
+
+  function toggleSecao(tipo, id) {
+    const content = document.getElementById(`${tipo}-content-${id}`);
+    const btn = document.getElementById(`btn-toggle-${tipo}-${id}`);
+    if (content && btn) {
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        btn.textContent = '−';
+        btn.classList.remove('expanded');
+      } else {
+        content.classList.add('hidden');
+        btn.textContent = '+';
+        btn.classList.add('expanded');
+      }
+      autoSave();
+    }
+  }
+
+  function inicializarBotoes() {
+    document.querySelectorAll('[id^="btn-toggle-fotos-"]').forEach(btn => {
+      const id = btn.id.split('-').pop();
+      btn.onclick = () => toggleFotos(id);
+    });
+    document.querySelectorAll('[id^="btn-toggle-comp-"]').forEach(btn => {
+      const id = btn.id.split('-').pop();
+      btn.onclick = () => toggleSecao('comp', id);
+    });
+    document.querySelectorAll('[id^="btn-toggle-med-"]').forEach(btn => {
+      const id = btn.id.split('-').pop();
+      btn.onclick = () => toggleSecao('med', id);
+    });
+    document.querySelectorAll('[id^="btn-toggle-pregas-"]').forEach(btn => {
+      const id = btn.id.split('-').pop();
+      btn.onclick = () => toggleSecao('pregas', id);
+    });
+    document.querySelectorAll('[id^="btn-toggle-anamnese-"]').forEach(btn => {
+      const id = btn.id.split('-').pop();
+      btn.onclick = () => toggleSecao('anamnese', id);
+    });
+  }
+
+  function setupFotoListeners(avaliacaoId) {
+    const cameraInput = document.getElementById(`camera-input-${avaliacaoId}`);
+    const galleryInput = document.getElementById(`gallery-input-${avaliacaoId}`);
+    
+    if (cameraInput) {
+      const newCamera = cameraInput.cloneNode(true);
+      cameraInput.parentNode.replaceChild(newCamera, cameraInput);
+      newCamera.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const tipo = this.dataset.tipo;
+        if (!tipo) { alert('Selecione um botão de foto primeiro'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById(`img-${tipo}${avaliacaoId}`).src = e.target.result;
+          this.value = '';
+          autoSave();
+          mostrarNotificacao('✅ Foto salva!');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    if (galleryInput) {
+      const newGallery = galleryInput.cloneNode(true);
+      galleryInput.parentNode.replaceChild(newGallery, galleryInput);
+      newGallery.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const tipo = this.dataset.tipo;
+        if (!tipo) { alert('Selecione um botão de foto primeiro'); return; }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById(`img-${tipo}${avaliacaoId}`).src = e.target.result;
+          this.value = '';
+          autoSave();
+          mostrarNotificacao('✅ Foto salva!');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  }
+
+  function abrirCamera(avaliacaoId, tipo) {
+    const input = document.getElementById(`camera-input-${avaliacaoId}`);
+    if (input) {
+      input.dataset.tipo = tipo;
+      input.click();
+    }
+  }
+
+  function abrirGaleria(avaliacaoId, tipo) {
+    const input = document.getElementById(`gallery-input-${avaliacaoId}`);
+    if (input) {
+      input.dataset.tipo = tipo;
+      input.click();
+    }
+  }
+
+  function abrirLink(avaliacaoId, tipo) {
+    const link = prompt(`Link da foto:`, "https://");
+    if (link && link.trim()) {
+      const img = new Image();
+      img.onload = () => {
+        document.getElementById(`img-${tipo}${avaliacaoId}`).src = link;
+        autoSave();
+        mostrarNotificacao('✅ Foto atualizada');
+      };
+      img.onerror = () => {
+        if (confirm('Link inválido. Usar mesmo assim?')) {
+          document.getElementById(`img-${tipo}${avaliacaoId}`).src = link;
+          autoSave();
+        }
+      };
+      img.src = link;
+    }
+  }
+
+  function salvarFotoAtual(avaliacaoId, tipo) {
+    const img = document.getElementById(`img-${tipo}${avaliacaoId}`);
+    if (img && img.src && !img.src.includes('placeholder')) {
+      const link = document.createElement('a');
+      link.download = `foto_${tipo}_avaliacao_${avaliacaoId}.jpg`;
+      link.href = img.src;
+      link.click();
+      mostrarNotificacao('📸 Foto salva!');
+    } else {
+      alert('❌ Nenhuma foto para salvar!');
+    }
+  }
+
+  function apagarFoto(avaliacaoId, tipo) {
+    if (confirm('Tem certeza que deseja apagar esta foto?')) {
+      const img = document.getElementById(`img-${tipo}${avaliacaoId}`);
+      const placeholder = tipo === 'f' ? 'https://via.placeholder.com/180x240/f8f9fa/666?text=Frontal' :
+                          tipo === 'l' ? 'https://via.placeholder.com/180x240/f8f9fa/666?text=Lateral' :
+                          'https://via.placeholder.com/180x240/f8f9fa/666?text=Dorsal';
+      if (img) {
+        img.src = placeholder;
+        autoSave();
+        mostrarNotificacao('🗑️ Foto removida!');
+      }
+    }
+  }
+
+  // ========== UPLOAD DE FOTOS PARA IMGBB ==========
+  async function uploadFoto(avaliacaoId, tipo) {
+    const imgElement = document.getElementById(`img-${tipo}${avaliacaoId}`);
+    if (!imgElement || !imgElement.src || imgElement.src.includes('placeholder')) {
+      alert('❌ Nenhuma foto para fazer upload!');
+      return;
+    }
+    if (imgElement.src.startsWith('http') && !imgElement.src.includes('data:image')) {
+      alert('✅ Esta foto já é um link externo.');
+      return;
+    }
+    mostrarNotificacao('📤 Enviando imagem para servidor...');
+    let base64 = imgElement.src;
+    if (base64.includes('base64,')) base64 = base64.split(',')[1];
+    const formData = new FormData();
+    formData.append('image', base64);
+    formData.append('key', IMGBB_API_KEY);
+    try {
+      const response = await fetch('https://api.imgbb.com/1/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+      if (data.success) {
+        const url = data.data.url;
+        imgElement.src = url;
+        mostrarNotificacao('✅ Foto convertida para link!');
+        autoSave();
+      } else {
+        alert('Erro no upload: ' + (data.error?.message || 'desconhecido'));
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Erro ao conectar com o servidor de upload.');
+    }
+  }
+
+  // ========== IA AVALIAÇÃO POSTURAL ==========
+  function analisarPostura(avaliacaoId, tipo) {
+    const imgElement = document.getElementById(`img-${tipo}${avaliacaoId}`);
+    if (!imgElement || !imgElement.src || imgElement.src.includes('placeholder')) {
+      alert('❌ Primeiro adicione uma foto para análise postural!');
+      return;
+    }
+    const tipoNome = tipo === 'f' ? 'FRONTAL' : tipo === 'l' ? 'LATERAL' : 'DORSAL';
+    
+    const modal = document.createElement('div');
+    modal.className = 'modal-preview';
+    let html = `<h3>📸 Avaliação Postural - ${tipoNome}</h3>
+                <img src="${imgElement.src}" style="max-height: 180px;">
+                <p>Marque os desvios observados:</p>
+                <div style="max-height: 300px; overflow-y: auto; text-align: left;">`;
+    
+    if (tipo === 'f') {
+      html += `
+        <label><input type="checkbox" class="post-check" value="Assimetria de ombros"> Assimetria de ombros</label><br>
+        <label><input type="checkbox" class="post-check" value="Cabeça inclinada"> Cabeça inclinada</label><br>
+        <label><input type="checkbox" class="post-check" value="Nível dos quadris desnivelado"> Nível dos quadris desnivelado</label><br>
+        <label><input type="checkbox" class="post-check" value="Joelhos valgos/varos"> Joelhos valgos/varos</label><br>
+        <label><input type="checkbox" class="post-check" value="Pés pronados/supinados"> Pés pronados/supinados</label><br>
+        <label><input type="checkbox" class="post-check" value="Outros"> Outros (especificar)</label><br>
+        <input type="text" id="post-outros" placeholder="Especifique outros desvios" style="width:100%; margin-top:5px;">
+      `;
+    } else if (tipo === 'l') {
+      html += `
+        <label><input type="checkbox" class="post-check" value="Protrusão de cabeça"> Protrusão de cabeça</label><br>
+        <label><input type="checkbox" class="post-check" value="Ombros protusos"> Ombros protusos</label><br>
+        <label><input type="checkbox" class="post-check" value="Hipercifose torácica"> Hipercifose torácica</label><br>
+        <label><input type="checkbox" class="post-check" value="Lordose lombar aumentada"> Lordose lombar aumentada</label><br>
+        <label><input type="checkbox" class="post-check" value="Retificação da coluna"> Retificação da coluna</label><br>
+        <label><input type="checkbox" class="post-check" value="Genu recurvatum/flexo"> Genu recurvatum/flexo</label><br>
+        <label><input type="checkbox" class="post-check" value="Outros"> Outros (especificar)</label><br>
+        <input type="text" id="post-outros" placeholder="Especifique outros desvios" style="width:100%; margin-top:5px;">
+      `;
+    } else {
+      html += `
+        <label><input type="checkbox" class="post-check" value="Escápulas aladas"> Escápulas aladas</label><br>
+        <label><input type="checkbox" class="post-check" value="Escoliose"> Escoliose</label><br>
+        <label><input type="checkbox" class="post-check" value="Assimetria de escápulas"> Assimetria de escápulas</label><br>
+        <label><input type="checkbox" class="post-check" value="Assimetria de ombros"> Assimetria de ombros</label><br>
+        <label><input type="checkbox" class="post-check" value="Hipercifose"> Hipercifose</label><br>
+        <label><input type="checkbox" class="post-check" value="Outros"> Outros (especificar)</label><br>
+        <input type="text" id="post-outros" placeholder="Especifique outros desvios" style="width:100%; margin-top:5px;">
+      `;
+    }
+    html += `</div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+              <button onclick="salvarAnalisePostural(${avaliacaoId}, '${tipo}')" style="background:#28a745;">✓ Adicionar ao Resumo</button>
+              <button onclick="this.closest('.modal-preview').remove()" style="background:#dc3545;">Cancelar</button>
+            </div>`;
+    modal.innerHTML = html;
+    document.body.appendChild(modal);
+  }
+
+  function salvarAnalisePostural(avaliacaoId, tipo) {
+    const modal = document.querySelector('.modal-preview');
+    const checks = modal.querySelectorAll('.post-check:checked');
+    let desvios = [];
+    checks.forEach(ch => desvios.push(ch.value));
+    const outros = modal.querySelector('#post-outros')?.value.trim();
+    if (outros) desvios.push(outros);
+    
+    const tipoNome = tipo === 'f' ? 'FRONTAL' : tipo === 'l' ? 'LATERAL' : 'DORSAL';
+    let analise = `🔍 AVALIAÇÃO POSTURAL - VISTA ${tipoNome}:\n`;
+    if (desvios.length) {
+      analise += `• Desvios observados: ${desvios.join(', ')}\n`;
+    } else {
+      analise += `• Nenhum desvio significativo observado.\n`;
+    }
+    analise += `\n📌 SUGESTÕES: `;
+    if (tipo === 'f') analise += `Exercícios de simetria e alongamentos de cadeia anterior.`;
+    else if (tipo === 'l') analise += `Fortalecimento de core e alongamento de cadeia posterior.`;
+    else analise += `Fortalecimento escapular e correção postural.`;
+    
+    const resumoEl = document.getElementById(`resumo-${avaliacaoId}`);
+    if (resumoEl) {
+      const dataAtual = new Date().toLocaleDateString('pt-BR');
+      const novoTexto = `[${dataAtual}] 📸 AVALIAÇÃO POSTURAL (${tipoNome}):\n${analise}\n\n` + (resumoEl.value || '');
+      resumoEl.value = novoTexto;
+      mostrarNotificacao('✅ Análise postural adicionada ao resumo!');
+      autoSave();
+    }
+    modal.remove();
+  }
+
+  // ========== IA BIOIMPEDÂNCIA ==========
+  function abrirLeitorIA() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      if (file) await processarImagemIA(file);
+    };
+    input.click();
+  }
+
+  async function processarImagemIA(file) {
+    mostrarNotificacao('🤖 Lendo imagem da bioimpedância...');
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const imageData = e.target.result;
+      const modal = document.createElement('div');
+      modal.className = 'modal-preview';
+      modal.innerHTML = `<h3>🔍 Processando</h3><img src="${imageData}"><p>Aguarde, lendo dados...</p><div class="loading-spinner"></div>`;
+      document.body.appendChild(modal);
+      try {
+        const { data: { text } } = await Tesseract.recognize(imageData, 'por');
+        modal.remove();
+        const dados = extrairDadosBioimpedancia(text);
+        if (Object.keys(dados).length > 0) {
+          mostrarPopupPreenchimentoBio(dados);
+        } else {
+          alert('❌ Nenhum dado identificado. Tente uma foto mais nítida da bioimpedância.');
+        }
+      } catch (error) {
+        modal.remove();
+        alert('Erro: ' + error.message);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function extrairDadosBioimpedancia(texto) {
+    const dados = {};
+    const matchPeso = texto.match(/(\d+[,.]?\d*)\s*(?:kg|quilograma)/i);
+    if (matchPeso) dados.peso = matchPeso[1].replace(',', '.');
+    
+    let matchGordura = texto.match(/gordura\s*corporal\s*[:\s]*(\d+[,.]?\d*)\s*%/i);
+    if (!matchGordura) matchGordura = texto.match(/gordura[:\s]*(\d+[,.]?\d*)\s*%/i);
+    if (matchGordura) dados.gordura = matchGordura[1].replace(',', '.');
+    
+    const matchVisceral = texto.match(/visceral[:\s]*(\d+[,.]?\d*)/i);
+    if (matchVisceral) dados.visceral = matchVisceral[1].replace(',', '.');
+    
+    const matchMuscular = texto.match(/massa\s*muscular[:\s]*(\d+[,.]?\d*)/i);
+    if (matchMuscular) dados.massamuscular = matchMuscular[1].replace(',', '.');
+    
+    let matchProteina = texto.match(/prote[íi]na[:\s]*(\d+[,.]?\d*)\s*%/i);
+    if (!matchProteina) matchProteina = texto.match(/(\d+[,.]?\d*)\s*%\s*(?:proteína|protein)/i);
+    if (matchProteina) dados.proteina = matchProteina[1].replace(',', '.');
+    
+    const matchAgua = texto.match(/[áÁ]gua\s*corporal\s*[:\s]*(\d+[,.]?\d*)\s*%/i);
+    if (matchAgua) dados.agua = matchAgua[1].replace(',', '.');
+    
+    const matchTMB = texto.match(/TMB[:\s]*(\d+)/i);
+    if (matchTMB) dados.metabolismo = matchTMB[1];
+    
+    const matchIMC = texto.match(/IMC[:\s]*(\d+[,.]?\d*)/i);
+    if (matchIMC) dados.imc = matchIMC[1].replace(',', '.');
+    
+    return dados;
+  }
+
+  function mostrarPopupPreenchimentoBio(dados) {
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    const id = avaliacoes.length;
+    const modal = document.createElement('div');
+    modal.className = 'modal-preview';
+    let html = `<h3>🤖 Dados Identificados</h3><p>Avaliação ${id}:</p><div style="max-height:300px;overflow-y:auto;">`;
+    
+    const campos = [
+      { key: 'peso', label: 'Peso (kg)', campo: `peso-${id}` },
+      { key: 'imc', label: 'IMC', campo: `imc-${id}` },
+      { key: 'gordura', label: '% Gordura', campo: `gordura-${id}` },
+      { key: 'visceral', label: 'Gordura Visceral', campo: `visceral-${id}` },
+      { key: 'massamuscular', label: 'Massa Muscular (kg)', campo: `massamuscular-${id}` },
+      { key: 'proteina', label: '% Proteína', campo: `proteina-${id}` },
+      { key: 'agua', label: '% Água', campo: `agua-${id}` },
+      { key: 'metabolismo', label: 'TMB (kcal)', campo: `metabolismo-${id}` }
+    ];
+    
+    campos.forEach(({ key, label, campo }) => {
+      if (dados[key]) {
+        html += `<div style="display: flex; align-items: center; margin-bottom: 8px; background: #f0f0f0; padding: 8px; border-radius: 6px;">
+          <input type="checkbox" id="check-${key}" checked style="width: 18px; height: 18px; margin-right: 10px;">
+          <label for="check-${key}" style="flex: 1;">${label}</label>
+          <span style="color: #28a745; font-weight: bold;">${dados[key]}</span>
+        </div>`;
+      }
+    });
+    
+    html += `</div><div style="display: flex; gap: 10px; margin-top: 15px;">
+      <button onclick="preencherDadosBio(${id})" style="flex:1; background:#28a745;">✓ Preencher</button>
+      <button onclick="this.closest('.modal-preview').remove()" style="flex:1; background:#dc3545;">Cancelar</button>
+    </div>`;
+    modal.innerHTML = html;
+    document.body.appendChild(modal);
+    
+    window.dadosBio = dados;
+    window.avaliacaoBio = id;
+  }
+
+  function preencherDadosBio(id) {
+    const campos = ['peso', 'imc', 'gordura', 'visceral', 'massamuscular', 'proteina', 'agua', 'metabolismo'];
+    campos.forEach(key => {
+      const check = document.getElementById(`check-${key}`);
+      if (check && check.checked && window.dadosBio[key]) {
+        const elemento = document.getElementById(`${key}-${id}`);
+        if (elemento) elemento.textContent = window.dadosBio[key];
+      }
+    });
+    calcularIMC(id);
+    atualizarClassificacoes(id);
+    calcularTodosComparativos();
+    autoSave();
+    document.querySelector('.modal-preview')?.remove();
+    mostrarNotificacao('✅ Dados da bioimpedância preenchidos!');
+  }
+
+  // ========== CÁLCULOS ANTROPOMÉTRICOS ==========
+  function calcularDensidadeCorporal(id) {
+    const triceps = parseFloat(document.getElementById(`prega-triceps-${id}`)?.textContent?.replace(',', '.'));
+    const axilar = parseFloat(document.getElementById(`prega-axilar-${id}`)?.textContent?.replace(',', '.'));
+    const torax = parseFloat(document.getElementById(`prega-torax-${id}`)?.textContent?.replace(',', '.'));
+    const abdominal = parseFloat(document.getElementById(`prega-abdominal-${id}`)?.textContent?.replace(',', '.'));
+    const suprailiaca = parseFloat(document.getElementById(`prega-suprailiaca-${id}`)?.textContent?.replace(',', '.'));
+    const subescapular = parseFloat(document.getElementById(`prega-subescapular-${id}`)?.textContent?.replace(',', '.'));
+    const coxa = parseFloat(document.getElementById(`prega-coxa-${id}`)?.textContent?.replace(',', '.'));
+    
+    if (isNaN(triceps) || isNaN(axilar) || isNaN(torax) || isNaN(abdominal) || isNaN(suprailiaca) || isNaN(subescapular) || isNaN(coxa)) {
+      return null;
+    }
+    const somaDobras = triceps + axilar + torax + abdominal + suprailiaca + subescapular + coxa;
+    const idade = parseFloat(document.getElementById(`idade-${id}`)?.textContent?.replace(',', '.')) || 30;
+    let densidade = 1.112 - (0.00043499 * somaDobras) + (0.00000055 * Math.pow(somaDobras, 2)) - (0.00028826 * idade);
+    let percentualGordura = ((4.95 / densidade) - 4.5) * 100;
+    percentualGordura = Math.max(5, Math.min(50, percentualGordura));
+    return { densidade, percentualGordura, somaDobras };
+  }
+
+  function calcularAMB(id) {
+    const biceps = document.getElementById(`med-biceps-${id}`)?.textContent || '0';
+    const triceps = parseFloat(document.getElementById(`prega-triceps-${id}`)?.textContent?.replace(',', '.'));
+    const primeiroValor = biceps.match(/(\d+[,.]?\d*)/);
+    const circunferenciaBraco = primeiroValor ? parseFloat(primeiroValor[1].replace(',', '.')) : 0;
+    if (circunferenciaBraco > 0 && !isNaN(triceps) && triceps > 0) {
+      const AMB = Math.pow(circunferenciaBraco - (triceps * 0.1), 2) / (4 * Math.PI);
+      const AGB = (Math.pow(circunferenciaBraco, 2) / (4 * Math.PI)) - AMB;
+      return { AMB: AMB.toFixed(2), AGB: AGB.toFixed(2) };
+    }
+    return { AMB: '---', AGB: '---' };
+  }
+
+  function mostrarRelatorio7DobrasDetalhado() {
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    if (avaliacoes.length === 0) {
+      alert('Nenhuma avaliação encontrada!');
+      return;
+    }
+    const modal = document.createElement('div');
+    modal.className = 'modal-preview';
+    let html = `<h3>📊 Relatório Antropométrico Detalhado</h3><div style="max-height: 500px; overflow-y: auto;">`;
+    avaliacoes.forEach((av, idx) => {
+      const num = idx + 1;
+      const data = document.getElementById(`data-${num}`)?.textContent || 'Data não informada';
+      const nome = document.getElementById(`nome-${num}`)?.textContent || 'Cliente';
+      const altura = parseFloat(document.getElementById(`altura-${num}`)?.textContent?.replace(',', '.'));
+      const peso = parseFloat(document.getElementById(`peso-${num}`)?.textContent?.replace(',', '.'));
+      const cintura = parseFloat(document.getElementById(`med-cintura-${num}`)?.textContent?.replace(',', '.'));
+      const quadril = parseFloat(document.getElementById(`med-quadril-${num}`)?.textContent?.replace(',', '.'));
+      const densidadeData = calcularDensidadeCorporal(num);
+      const ambData = calcularAMB(num);
+      let imc = 0;
+      if (!isNaN(altura) && !isNaN(peso) && altura > 0) imc = peso / (altura * altura);
+      let percentualGordura = densidadeData ? densidadeData.percentualGordura : 0;
+      let massaGorda = (percentualGordura / 100) * peso;
+      let massaMagra = peso - massaGorda;
+      let razaoCQ = (cintura && quadril && quadril > 0) ? (cintura / quadril).toFixed(2) : '---';
+      html += `<div style="border:2px solid #e63939;border-radius:12px;padding:15px;margin-bottom:20px;background:#f9f9f9;">
+        <div style="font-weight:bold;font-size:14pt;color:#e63939;margin-bottom:10px;">Avaliação ${num} - ${data}</div>
+        <div style="font-weight:bold;margin-bottom:15px;">${nome}</div>
+        <div class="info-row"><span class="info-label">📊 IMC</span><span class="info-value">${imc.toFixed(2)}</span><span class="info-reference">(18,50 - 25,00)</span></div>
+        <div class="info-row"><span class="info-label">💧 % Massa Gorda</span><span class="info-value">${percentualGordura.toFixed(2)}%</span><span class="info-reference">(13,0% - 25,0%)</span></div>
+        <div class="info-row"><span class="info-label">💪 % Massa Magra</span><span class="info-value">${(100 - percentualGordura).toFixed(2)}%</span><span class="info-reference">(75,0% - 87,0%)</span></div>
+        <div class="info-row"><span class="info-label">⚖️ Massa Gorda</span><span class="info-value">${massaGorda.toFixed(2)} kg</span><span class="info-reference">(6,71 kg - 12,90 kg)</span></div>
+        <div class="info-row"><span class="info-label">🏋️ Massa Magra</span><span class="info-value">${massaMagra.toFixed(2)} kg</span><span class="info-reference">(38,70 kg - 44,89 kg)</span></div>
+        <div class="info-row"><span class="info-label">📐 Densidade Corporal</span><span class="info-value">${densidadeData ? densidadeData.densidade.toFixed(5) : '---'}</span></div>
+        <div class="info-row"><span class="info-label">📏 Soma de Dobras</span><span class="info-value">${densidadeData ? densidadeData.somaDobras.toFixed(2) : '---'} mm</span></div>
+        <div class="info-row"><span class="info-label">📐 Razão Cintura/Quadril</span><span class="info-value">${razaoCQ}</span><span class="info-reference">(Abaixo de 0,71 para mulheres, abaixo de 0,85 para homens)</span></div>
+        <div class="info-row"><span class="info-label">💪 Área Muscular do Braço (AMB)</span><span class="info-value">${ambData.AMB} cm²</span></div>
+        <div class="info-row"><span class="info-label">🍔 Área de Gordura do Braço (AGB)</span><span class="info-value">${ambData.AGB} cm²</span></div>
+      </div>`;
+    });
+    html += `<button onclick="this.closest('.modal-preview').remove()" style="margin-top:15px;background:#e63939;">Fechar</button>`;
+    modal.innerHTML = html;
+    document.body.appendChild(modal);
+  }
+
+  // ========== FUNÇÕES DE CLIENTES ==========
+  function carregarTodosClientes() {
+    const dados = localStorage.getItem('todosClientes');
+    if (dados) {
+      try {
+        clientes = JSON.parse(dados);
+      } catch(e) { clientes = []; }
+    } else {
+      const avaliacoesAtuais = coletarAvaliacoesAtuais();
+      if (avaliacoesAtuais.avaliacoes && avaliacoesAtuais.avaliacoes.length > 0) {
+        const nomeCliente = document.getElementById('nome-1')?.textContent || "Cliente sem nome";
+        clientes = [{
+          id: Date.now(),
+          nome: nomeCliente,
+          ultimaAtualizacao: new Date().toISOString().split('T')[0],
+          avaliacoes: avaliacoesAtuais.avaliacoes
+        }];
+        salvarTodosClientes();
+      } else {
+        clientes = [];
+      }
+    }
+    atualizarListaClientes();
+    if (clientes.length > 0 && !clienteAtual) {
+      carregarCliente(clientes[0].id);
+    }
+  }
+
+  function salvarTodosClientes() {
+    localStorage.setItem('todosClientes', JSON.stringify(clientes));
+  }
+
+  function coletarAvaliacoesAtuais() {
+    const dados = { avaliacoes: [] };
+    document.querySelectorAll('.avaliacao').forEach((av, index) => {
+      const numero = index + 1;
+      const avDados = {};
+      const campos = ['nome','nasc','idade','altura','peso-ini','data','assinatura','resumo','peso','imc','gordura','visceral','massamuscular','proteina','agua','metabolismo','med-peitoral','med-biceps','med-barriga','med-cintura','med-quadril','med-coxa','prega-triceps','prega-axilar','prega-torax','prega-abdominal','prega-suprailiaca','prega-subescapular','prega-coxa',
+        'anamnese-motivo','anamnese-doencas','anamnese-cirurgias','anamnese-lesoes','anamnese-medicamentos','anamnese-alimentacao','anamnese-atividade','anamnese-sono','anamnese-estresse','anamnese-habitos'];
+      campos.forEach(campo => {
+        const el = document.getElementById(`${campo}-${numero}`);
+        if(el){
+          if(el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') avDados[`${campo}-${numero}`] = el.value;
+          else avDados[`${campo}-${numero}`] = el.textContent;
+        }
+      });
+      avDados.fotos = {
+        frontal: document.getElementById(`img-f${numero}`)?.src || '',
+        lateral: document.getElementById(`img-l${numero}`)?.src || '',
+        dorsal: document.getElementById(`img-d${numero}`)?.src || ''
+      };
+      dados.avaliacoes.push(avDados);
+    });
+    return dados;
+  }
+
+  function restaurarAvaliacoes(avaliacoes) {
+    if (!avaliacoes || !avaliacoes.length) return;
+    const container = document.getElementById('novas-avaliacoes');
+    container.innerHTML = '';
+    count = 1;
+    if (avaliacoes[0]) {
+      Object.entries(avaliacoes[0]).forEach(([id, valor]) => {
+        if (id !== 'fotos') {
+          const el = document.getElementById(id);
+          if (el) {
+            if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') el.value = valor;
+            else el.textContent = valor;
+          }
+        }
+      });
+      if (avaliacoes[0].fotos) {
+        const imgF = document.getElementById('img-f1');
+        const imgL = document.getElementById('img-l1');
+        const imgD = document.getElementById('img-d1');
+        if (imgF && avaliacoes[0].fotos.frontal) imgF.src = avaliacoes[0].fotos.frontal;
+        if (imgL && avaliacoes[0].fotos.lateral) imgL.src = avaliacoes[0].fotos.lateral;
+        if (imgD && avaliacoes[0].fotos.dorsal) imgD.src = avaliacoes[0].fotos.dorsal;
+      }
+    }
+    for (let i = 1; i < avaliacoes.length; i++) {
+      adicionarAvaliacaoSemAutoSave();
+      setTimeout(() => {
+        const novaId = i + 1;
+        Object.entries(avaliacoes[i]).forEach(([id, valor]) => {
+          if (id !== 'fotos') {
+            const baseId = id.replace(/\d+$/, '');
+            const novoId = `${baseId}${novaId}`;
+            const el = document.getElementById(novoId);
+            if (el) {
+              if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') el.value = valor;
+              else el.textContent = valor;
+            }
+          }
+        });
+        if (avaliacoes[i].fotos) {
+          const imgF = document.getElementById(`img-f${novaId}`);
+          const imgL = document.getElementById(`img-l${novaId}`);
+          const imgD = document.getElementById(`img-d${novaId}`);
+          if (imgF && avaliacoes[i].fotos.frontal) imgF.src = avaliacoes[i].fotos.frontal;
+          if (imgL && avaliacoes[i].fotos.lateral) imgL.src = avaliacoes[i].fotos.lateral;
+          if (imgD && avaliacoes[i].fotos.dorsal) imgD.src = avaliacoes[i].fotos.dorsal;
+        }
+        atualizarClassificacoes(novaId);
+        calcularTodosComparativos();
+      }, 100);
+    }
+    setTimeout(() => {
+      inicializarBotoes();
+    }, 300);
+  }
+
+  function atualizarListaClientes() {
+    const container = document.getElementById('listaClientes');
+    const busca = document.getElementById('buscaCliente').value.toLowerCase();
+    if (!container) return;
+    const filtrados = clientes.filter(c => c.nome.toLowerCase().includes(busca));
+    if (filtrados.length === 0) {
+      container.style.display = 'none';
+      return;
+    }
+    container.style.display = 'block';
+    container.innerHTML = filtrados.map(c => `
+      <div class="cliente-item" data-id="${c.id}">
+        <div>
+          <div class="nome">${c.nome}</div>
+          <div class="data">Última atualização: ${c.ultimaAtualizacao || '—'}</div>
+        </div>
+        <div class="acoes">
+          <button onclick="carregarCliente(${c.id})" title="Carregar">📂</button>
+          <button onclick="excluirCliente(${c.id})" title="Excluir">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function carregarCliente(id) {
+    const cliente = clientes.find(c => c.id === id);
+    if (!cliente) return;
+    clienteAtual = cliente;
+    document.getElementById('nome-1').textContent = cliente.nome;
+    restaurarAvaliacoes(cliente.avaliacoes);
+    document.getElementById('listaClientes').style.display = 'none';
+    mostrarNotificacao(`Cliente "${cliente.nome}" carregado!`);
+  }
+
+  function atualizarNomeCliente() {
+    if (!clienteAtual) return;
+    const novoNome = document.getElementById('nome-1')?.textContent || "Cliente sem nome";
+    if (clienteAtual.nome !== novoNome) {
+      clienteAtual.nome = novoNome;
+      salvarTodosClientes();
+      atualizarListaClientes();
+      mostrarNotificacao(`Nome do cliente atualizado para "${novoNome}"`);
+    }
+  }
+
+  function salvarClienteAtual() {
+    if (!clienteAtual) {
+      const nome = document.getElementById('nome-1')?.textContent || "Cliente sem nome";
+      const novoId = Date.now();
+      clienteAtual = {
+        id: novoId,
+        nome: nome,
+        ultimaAtualizacao: new Date().toISOString().split('T')[0],
+        avaliacoes: coletarAvaliacoesAtuais().avaliacoes
+      };
+      clientes.push(clienteAtual);
+    } else {
+      clienteAtual.nome = document.getElementById('nome-1')?.textContent || clienteAtual.nome;
+      clienteAtual.ultimaAtualizacao = new Date().toISOString().split('T')[0];
+      clienteAtual.avaliacoes = coletarAvaliacoesAtuais().avaliacoes;
+      const index = clientes.findIndex(c => c.id === clienteAtual.id);
+      if (index !== -1) clientes[index] = clienteAtual;
+    }
+    salvarTodosClientes();
+    atualizarListaClientes();
+    mostrarNotificacao(`Cliente "${clienteAtual.nome}" salvo!`);
+  }
+
+  function excluirCliente(id) {
+    if (confirm("Excluir este cliente e todas as suas avaliações? Esta ação não pode ser desfeita.")) {
+      clientes = clientes.filter(c => c.id !== id);
+      salvarTodosClientes();
+      if (clienteAtual && clienteAtual.id === id) {
+        clienteAtual = null;
+        limparTudo();
+        document.getElementById('nome-1').textContent = "Digite o nome do cliente";
+        mostrarNotificacao("Cliente excluído. Crie um novo ou carregue outro.");
+      }
+      atualizarListaClientes();
+    }
+  }
+
+  function novoCliente() {
+    const nome = "Novo Cliente " + (clientes.length + 1);
+    const novoId = Date.now();
+    const novoCliente = {
+      id: novoId,
+      nome: nome,
+      ultimaAtualizacao: new Date().toISOString().split('T')[0],
+      avaliacoes: []
+    };
+    clientes.push(novoCliente);
+    salvarTodosClientes();
+    atualizarListaClientes();
+    limparTudo();
+    document.getElementById('nome-1').textContent = nome;
+    clienteAtual = novoCliente;
+    adicionarNovaAvaliacao();
+    mostrarNotificacao(`Novo cliente "${nome}" criado!`);
+  }
+
+  function exportarBackupCompleto() {
+    const dados = { clientes: clientes };
+    const nomeArquivo = `backup_clientes_${new Date().toISOString().slice(0,19)}.json`;
+    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarNotificacao('☁️ Backup completo de todos os clientes salvo!');
+  }
+
+  function carregarArquivo(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (dados.clientes) {
+          clientes = dados.clientes;
+          salvarTodosClientes();
+          atualizarListaClientes();
+          if (clientes.length > 0) carregarCliente(clientes[0].id);
+          mostrarNotificacao('📂 Backup completo restaurado!');
+        } else if (dados.avaliacoes) {
+          const nomeCliente = document.getElementById('nome-1')?.textContent || "Cliente importado";
+          const novoCliente = {
+            id: Date.now(),
+            nome: nomeCliente,
+            ultimaAtualizacao: new Date().toISOString().split('T')[0],
+            avaliacoes: dados.avaliacoes
+          };
+          clientes.push(novoCliente);
+          salvarTodosClientes();
+          atualizarListaClientes();
+          carregarCliente(novoCliente.id);
+          mostrarNotificacao('📂 Cliente importado e adicionado à lista!');
+        } else {
+          alert('Formato de arquivo desconhecido.');
+        }
+      } catch (erro) { alert('Erro ao carregar: ' + erro.message); }
+    };
+    reader.readAsText(file);
+  }
+
+  // ========== FUNÇÕES DE AVALIAÇÃO (CRUD) ==========
+  function limparTudo() {
+    if (confirm('⚠️ Apagar TODAS as avaliações do cliente atual?')) {
+      if (confirm('ÚLTIMA CONFIRMAÇÃO: Isso apagará todas as avaliações deste cliente.')) {
+        document.getElementById('novas-avaliacoes').innerHTML = '';
+        const campos = ['nome','nasc','idade','altura','peso-ini','data','assinatura','resumo','peso','imc','gordura','visceral','massamuscular','proteina','agua','metabolismo','med-peitoral','med-biceps','med-barriga','med-cintura','med-quadril','med-coxa','prega-triceps','prega-axilar','prega-torax','prega-abdominal','prega-suprailiaca','prega-subescapular','prega-coxa',
+          'anamnese-motivo','anamnese-doencas','anamnese-cirurgias','anamnese-lesoes','anamnese-medicamentos','anamnese-alimentacao','anamnese-atividade','anamnese-sono','anamnese-estresse','anamnese-habitos'];
+        campos.forEach(campo => {
+          const el = document.getElementById(`${campo}-1`);
+          if (el) {
+            if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') el.value = '';
+            else el.textContent = campo === 'data' ? new Date().toLocaleDateString('pt-BR') : 
+                                   (campo === 'nome' ? 'Digite o nome do cliente' :
+                                    campo === 'altura' ? '1,70' :
+                                    campo === 'peso-ini' ? '70,00' :
+                                    campo === 'nasc' ? '00/00/0000' :
+                                    campo === 'idade' ? '30' :
+                                    campo === 'assinatura' ? 'Caio Macêdo – CREF 007854-G/PI' : '0');
+          }
+        });
+        document.getElementById('img-f1').src = 'https://via.placeholder.com/180x240/f8f9fa/666?text=Frontal';
+        document.getElementById('img-l1').src = 'https://via.placeholder.com/180x240/f8f9fa/666?text=Lateral';
+        document.getElementById('img-d1').src = 'https://via.placeholder.com/180x240/f8f9fa/666?text=Dorsal';
+        count = 1;
+        atualizarClassificacoes(1);
+        calcularTodosComparativos();
+        autoSave();
+        mostrarNotificacao('🗑️ Todas as avaliações do cliente foram apagadas!');
+      }
+    }
+  }
+
+  function removerAvaliacao(botao) {
+    if (confirm('Remover esta avaliação?')) {
+      const avaliacao = botao.closest('.avaliacao');
+      if (avaliacao) {
+        avaliacao.remove();
+        renumberAvaliacoes();
+        autoSave();
+        mostrarNotificacao('🗑️ Avaliação removida');
+      }
+    }
+  }
+
+  function renumberAvaliacoes() {
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    count = avaliacoes.length;
+    avaliacoes.forEach((av, index) => {
+      const novoNumero = index + 1;
+      const h2 = av.querySelector('.avaliacao-header h2');
+      if (h2) h2.textContent = `Avaliação ${novoNumero}`;
+      av.id = `avaliacao-${novoNumero}`;
+      const elementos = av.querySelectorAll('[id]');
+      elementos.forEach(el => {
+        const oldId = el.id;
+        const newId = oldId.replace(/\d+$/, novoNumero);
+        if (oldId !== newId) el.id = newId;
+      });
+    });
+    calcularTodosComparativos();
+    for (let i = 1; i <= count; i++) atualizarClassificacoes(i);
+    inicializarBotoes();
+  }
+
+  function adicionarNovaAvaliacao() {
+    count++;
+    const container = document.getElementById('novas-avaliacoes');
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const nome1 = document.getElementById('nome-1')?.textContent || 'Digite o nome do cliente';
+    const nasc1 = document.getElementById('nasc-1')?.textContent || '00/00/0000';
+    const idade1 = document.getElementById('idade-1')?.textContent || '30';
+    const altura1 = document.getElementById('altura-1')?.textContent || '1,70';
+    const pesoIni1 = document.getElementById('peso-ini-1')?.textContent || '70,00';
+
+    const nova = document.createElement('div');
+    nova.className = 'avaliacao';
+    nova.id = `avaliacao-${count}`;
+    nova.innerHTML = `
+      <button class="btn-remover" onclick="removerAvaliacao(this)">✕</button>
+      <div class="avaliacao-header"><h2>Avaliação ${count}</h2><span class="data-avaliacao">Data: <span contenteditable="true" id="data-${count}">${hoje}</span></span></div>
+      <div class="dados-pessoais"><div class="col"><strong>Nome:</strong> <span contenteditable="true" id="nome-${count}">${nome1}</span><br><strong>Nasc:</strong> <span contenteditable="true" id="nasc-${count}">${nasc1}</span> • <strong>Idade:</strong> <span contenteditable="true" id="idade-${count}">${idade1}</span> anos<br><strong>Altura:</strong> <span contenteditable="true" id="altura-${count}">${altura1}</span> m • <strong>Peso Ini:</strong> <span contenteditable="true" id="peso-ini-${count}">${pesoIni1}</span> kg</div><div class="col" style="text-align:right"><strong>Caio Macêdo</strong> • CREF 007854-G/PI<br><span style="font-size:9pt;">📧 kaiuh100@gmail.com • 📱 86 98879-6410 • 📷 @caiomacedo.personal</span></div></div>
+      <h3>Fotos<button class="btn-toggle-section" id="btn-toggle-fotos-${count}">+ Mostrar</button></h3>
+      <div class="fotos-container" id="fotos-container-${count}"><div class="fotos-grid"><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Frontal" id="img-f${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'f')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'f')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'f')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'f')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'f')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'f')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'f')">🌐 Upload</button></div></div><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Lateral" id="img-l${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'l')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'l')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'l')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'l')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'l')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'l')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'l')">🌐 Upload</button></div></div><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Dorsal" id="img-d${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'd')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'd')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'd')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'd')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'd')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'd')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'd')">🌐 Upload</button></div></div></div><div class="resumo-rapido"><label>📝 Resumo / Avaliação Postural:</label><textarea id="resumo-${count}" placeholder="Observações importantes..."></textarea></div><input type="file" id="camera-input-${count}" class="foto-upload-input" accept="image/*" capture="environment"><input type="file" id="gallery-input-${count}" class="foto-upload-input" accept="image/*"></div>
+      <div class="tabelas-lado"><div><h3>Composição<button class="btn-toggle-section" id="btn-toggle-comp-${count}">−</button></h3><div class="section-content" id="comp-content-${count}"><table class="comp-table"><tbody>
+        <tr><th>Peso (kg)</th><td><span class="classificacao-badge" id="class-peso-${count}"></span><span contenteditable="true" id="peso-${count}" onblur="atualizarTudo(${count})">0,0</span></td><td class="comparativo-cell" id="comp-peso-${count}">—</td></tr>
+        <tr><th>IMC</th><td><span class="classificacao-badge" id="class-imc-${count}"></span><span id="imc-${count}">0,0</span></td><td class="comparativo-cell" id="comp-imc-${count}">—</td></tr>
+        <tr><th>% Gordura corporal</th><td><span class="classificacao-badge" id="class-gordura-${count}"></span><span contenteditable="true" id="gordura-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-gordura-${count}">—</td></tr>
+        <tr><th>Gordura visceral</th><td><span class="classificacao-badge" id="class-visceral-${count}"></span><span contenteditable="true" id="visceral-${count}" onblur="atualizarTudo(${count})">0,0</span></td><td class="comparativo-cell" id="comp-visceral-${count}">—</td></tr>
+        <tr><th>Massa Muscular (kg)</th><td><span class="classificacao-badge" id="class-massamuscular-${count}"></span><span contenteditable="true" id="massamuscular-${count}" onblur="atualizarTudo(${count})">0,0</span> kg</td><td class="comparativo-cell" id="comp-massamuscular-${count}">—</td></tr>
+        <tr><th>% Proteína</th><td><span class="classificacao-badge" id="class-proteina-${count}"></span><span contenteditable="true" id="proteina-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-proteina-${count}">—</td></tr>
+        <tr><th>% Água corporal</th><td><span class="classificacao-badge" id="class-agua-${count}"></span><span contenteditable="true" id="agua-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-agua-${count}">—</td></tr>
+        <tr><th>TMB (kcal)</th><td><span class="classificacao-badge" id="class-metabolismo-${count}"></span><span contenteditable="true" id="metabolismo-${count}" onblur="atualizarTudo(${count})">0</span> kcal</td><td class="comparativo-cell" id="comp-metabolismo-${count}">—</td></tr>
+      </tbody></table></div></div>
+      <div><h3>Medidas<button class="btn-toggle-section" id="btn-toggle-med-${count}">−</button></h3><div class="section-content" id="med-content-${count}"><table class="medidas-table"><tbody>
+        <tr><th>Peitoral</th><td contenteditable="true" id="med-peitoral-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-peitoral-${count}">—</td></tr>
+        <tr><th>Bíceps D/E</th><td contenteditable="true" id="med-biceps-${count}" onblur="atualizarTudo(${count})">0 / 0</td><td class="comparativo-cell" id="comp-biceps-${count}">—</td></tr>
+        <tr><th>Barriga</th><td contenteditable="true" id="med-barriga-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-barriga-${count}">—</td></tr>
+        <tr><th>Cintura</th><td contenteditable="true" id="med-cintura-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-cintura-${count}">—</td></tr>
+        <tr><th>Quadril</th><td contenteditable="true" id="med-quadril-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-quadril-${count}">—</td></tr>
+        <tr><th>Coxa D/E</th><td contenteditable="true" id="med-coxa-${count}" onblur="atualizarTudo(${count})">0 / 0</td><td class="comparativo-cell" id="comp-coxa-${count}">—</td></tr>
+      </tbody></table></div></div>
+      </div>
+      <h3>Pregas Cutâneas (7 dobras)<button class="btn-toggle-section" id="btn-toggle-pregas-${count}">−</button></h3>
+      <div class="section-content" id="pregas-content-${count}"><table class="pregas-table"><tbody>
+        <tr><th>Tríceps</th><td contenteditable="true" id="prega-triceps-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-triceps-${count}">—</td></tr>
+        <tr><th>Axilar Média</th><td contenteditable="true" id="prega-axilar-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-axilar-${count}">—</td></tr>
+        <tr><th>Tórax</th><td contenteditable="true" id="prega-torax-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-torax-${count}">—</td></tr>
+        <tr><th>Abdominal</th><td contenteditable="true" id="prega-abdominal-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-abdominal-${count}">—</td></tr>
+        <tr><th>Suprailíaca</th><td contenteditable="true" id="prega-suprailiaca-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-suprailiaca-${count}">—</td></tr>
+        <tr><th>Subescapular</th><td contenteditable="true" id="prega-subescapular-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-subescapular-${count}">—</td></tr>
+        <tr><th>Coxa</th><td contenteditable="true" id="prega-coxa-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-coxa-${count}">—</td></tr>
+      </tbody></table></div>
+      <h3>Anamnese<button class="btn-toggle-section" id="btn-toggle-anamnese-${count}">+ Mostrar</button></h3>
+      <div class="section-content hidden" id="anamnese-content-${count}"><div class="anamnese-container"><div class="anamnese-fields">
+        <div class="anamnese-field"><label>Motivo da consulta / Objetivos:</label><textarea rows="2" id="anamnese-motivo-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Histórico de doenças:</label><textarea rows="2" id="anamnese-doencas-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Cirurgias anteriores:</label><textarea rows="2" id="anamnese-cirurgias-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Lesões atuais ou passadas:</label><textarea rows="2" id="anamnese-lesoes-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Medicamentos em uso:</label><textarea rows="2" id="anamnese-medicamentos-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Alimentação:</label><textarea rows="2" id="anamnese-alimentacao-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Atividade física:</label><textarea rows="2" id="anamnese-atividade-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Qualidade do sono:</label><textarea rows="2" id="anamnese-sono-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Nível de estresse:</label><input type="text" id="anamnese-estresse-${count}"></div>
+        <div class="anamnese-field"><label>Hábitos (tabagismo, álcool):</label><textarea rows="2" id="anamnese-habitos-${count}"></textarea></div>
+      </div></div></div>
+      <div class="assinatura" contenteditable="true" id="assinatura-${count}">Caio Macêdo – CREF 007854-G/PI</div>
+    `;
+
+    container.appendChild(nova);
+    setupFotoListeners(count);
+    adicionarListenersAutoSave(nova);
+    nova.scrollIntoView({ behavior: "smooth" });
+    autoSave();
+    calcularTodosComparativos();
+    atualizarClassificacoes(count);
+    inicializarBotoes();
+    mostrarNotificacao('📋 Nova avaliação adicionada!');
+  }
+
+  function adicionarAvaliacaoSemAutoSave() {
+    // mesma lógica que adicionarNovaAvaliacao, mas sem autoSave no final
+    count++;
+    const container = document.getElementById('novas-avaliacoes');
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const nome1 = document.getElementById('nome-1')?.textContent || 'Digite o nome do cliente';
+    const nasc1 = document.getElementById('nasc-1')?.textContent || '00/00/0000';
+    const idade1 = document.getElementById('idade-1')?.textContent || '30';
+    const altura1 = document.getElementById('altura-1')?.textContent || '1,70';
+    const pesoIni1 = document.getElementById('peso-ini-1')?.textContent || '70,00';
+
+    const nova = document.createElement('div');
+    nova.className = 'avaliacao';
+    nova.id = `avaliacao-${count}`;
+    nova.innerHTML = `
+      <button class="btn-remover" onclick="removerAvaliacao(this)">✕</button>
+      <div class="avaliacao-header"><h2>Avaliação ${count}</h2><span class="data-avaliacao">Data: <span contenteditable="true" id="data-${count}">${hoje}</span></span></div>
+      <div class="dados-pessoais"><div class="col"><strong>Nome:</strong> <span contenteditable="true" id="nome-${count}">${nome1}</span><br><strong>Nasc:</strong> <span contenteditable="true" id="nasc-${count}">${nasc1}</span> • <strong>Idade:</strong> <span contenteditable="true" id="idade-${count}">${idade1}</span> anos<br><strong>Altura:</strong> <span contenteditable="true" id="altura-${count}">${altura1}</span> m • <strong>Peso Ini:</strong> <span contenteditable="true" id="peso-ini-${count}">${pesoIni1}</span> kg</div><div class="col" style="text-align:right"><strong>Caio Macêdo</strong> • CREF 007854-G/PI<br><span style="font-size:9pt;">📧 kaiuh100@gmail.com • 📱 86 98879-6410 • 📷 @caiomacedo.personal</span></div></div>
+      <h3>Fotos<button class="btn-toggle-section" id="btn-toggle-fotos-${count}">+ Mostrar</button></h3>
+      <div class="fotos-container" id="fotos-container-${count}"><div class="fotos-grid"><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Frontal" id="img-f${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'f')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'f')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'f')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'f')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'f')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'f')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'f')">🌐 Upload</button></div></div><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Lateral" id="img-l${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'l')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'l')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'l')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'l')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'l')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'l')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'l')">🌐 Upload</button></div></div><div class="foto-item" onclick="toggleFotoMenu(this)"><img src="https://via.placeholder.com/180x240/f8f9fa/666?text=Dorsal" id="img-d${count}"><div class="foto-actions-mini"><button class="camera" onclick="event.stopPropagation(); abrirCamera(${count}, 'd')">📷</button><button class="gallery" onclick="event.stopPropagation(); abrirGaleria(${count}, 'd')">🖼️</button><button class="link" onclick="event.stopPropagation(); abrirLink(${count}, 'd')">🔗</button><button class="ia" onclick="event.stopPropagation(); analisarPostura(${count}, 'd')">🤖</button><button class="salvar-foto" onclick="event.stopPropagation(); salvarFotoAtual(${count}, 'd')">💾</button><button class="apagar-foto" onclick="event.stopPropagation(); apagarFoto(${count}, 'd')">🗑️</button><button class="upload" onclick="event.stopPropagation(); uploadFoto(${count}, 'd')">🌐 Upload</button></div></div></div><div class="resumo-rapido"><label>📝 Resumo / Avaliação Postural:</label><textarea id="resumo-${count}" placeholder="Observações importantes..."></textarea></div><input type="file" id="camera-input-${count}" class="foto-upload-input" accept="image/*" capture="environment"><input type="file" id="gallery-input-${count}" class="foto-upload-input" accept="image/*"></div>
+      <div class="tabelas-lado"><div><h3>Composição<button class="btn-toggle-section" id="btn-toggle-comp-${count}">−</button></h3><div class="section-content" id="comp-content-${count}"><table class="comp-table"><tbody>
+        <tr><th>Peso (kg)</th><td><span class="classificacao-badge" id="class-peso-${count}"></span><span contenteditable="true" id="peso-${count}" onblur="atualizarTudo(${count})">0,0</span></td><td class="comparativo-cell" id="comp-peso-${count}">—</td></tr>
+        <tr><th>IMC</th><td><span class="classificacao-badge" id="class-imc-${count}"></span><span id="imc-${count}">0,0</span></td><td class="comparativo-cell" id="comp-imc-${count}">—</td></tr>
+        <tr><th>% Gordura corporal</th><td><span class="classificacao-badge" id="class-gordura-${count}"></span><span contenteditable="true" id="gordura-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-gordura-${count}">—</td></tr>
+        <tr><th>Gordura visceral</th><td><span class="classificacao-badge" id="class-visceral-${count}"></span><span contenteditable="true" id="visceral-${count}" onblur="atualizarTudo(${count})">0,0</span></td><td class="comparativo-cell" id="comp-visceral-${count}">—</td></tr>
+        <tr><th>Massa Muscular (kg)</th><td><span class="classificacao-badge" id="class-massamuscular-${count}"></span><span contenteditable="true" id="massamuscular-${count}" onblur="atualizarTudo(${count})">0,0</span> kg</td><td class="comparativo-cell" id="comp-massamuscular-${count}">—</td></tr>
+        <tr><th>% Proteína</th><td><span class="classificacao-badge" id="class-proteina-${count}"></span><span contenteditable="true" id="proteina-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-proteina-${count}">—</td></tr>
+        <tr><th>% Água corporal</th><td><span class="classificacao-badge" id="class-agua-${count}"></span><span contenteditable="true" id="agua-${count}" onblur="atualizarTudo(${count})">0,0</span>%</td><td class="comparativo-cell" id="comp-agua-${count}">—</td></tr>
+        <tr><th>TMB (kcal)</th><td><span class="classificacao-badge" id="class-metabolismo-${count}"></span><span contenteditable="true" id="metabolismo-${count}" onblur="atualizarTudo(${count})">0</span> kcal</td><td class="comparativo-cell" id="comp-metabolismo-${count}">—</td></tr>
+      </tbody></table></div></div>
+      <div><h3>Medidas<button class="btn-toggle-section" id="btn-toggle-med-${count}">−</button></h3><div class="section-content" id="med-content-${count}"><table class="medidas-table"><tbody>
+        <tr><th>Peitoral</th><td contenteditable="true" id="med-peitoral-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-peitoral-${count}">—</td></tr>
+        <tr><th>Bíceps D/E</th><td contenteditable="true" id="med-biceps-${count}" onblur="atualizarTudo(${count})">0 / 0</td><td class="comparativo-cell" id="comp-biceps-${count}">—</td></tr>
+        <tr><th>Barriga</th><td contenteditable="true" id="med-barriga-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-barriga-${count}">—</td></tr>
+        <tr><th>Cintura</th><td contenteditable="true" id="med-cintura-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-cintura-${count}">—</td></tr>
+        <tr><th>Quadril</th><td contenteditable="true" id="med-quadril-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-quadril-${count}">—</td></tr>
+        <tr><th>Coxa D/E</th><td contenteditable="true" id="med-coxa-${count}" onblur="atualizarTudo(${count})">0 / 0</td><td class="comparativo-cell" id="comp-coxa-${count}">—</td></tr>
+      </tbody></table></div></div>
+      </div>
+      <h3>Pregas Cutâneas (7 dobras)<button class="btn-toggle-section" id="btn-toggle-pregas-${count}">−</button></h3>
+      <div class="section-content" id="pregas-content-${count}"><table class="pregas-table"><tbody>
+        <tr><th>Tríceps</th><td contenteditable="true" id="prega-triceps-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-triceps-${count}">—</td></tr>
+        <tr><th>Axilar Média</th><td contenteditable="true" id="prega-axilar-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-axilar-${count}">—</td></tr>
+        <tr><th>Tórax</th><td contenteditable="true" id="prega-torax-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-torax-${count}">—</td></tr>
+        <tr><th>Abdominal</th><td contenteditable="true" id="prega-abdominal-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-abdominal-${count}">—</td></tr>
+        <tr><th>Suprailíaca</th><td contenteditable="true" id="prega-suprailiaca-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-suprailiaca-${count}">—</td></tr>
+        <tr><th>Subescapular</th><td contenteditable="true" id="prega-subescapular-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-subescapular-${count}">—</td></tr>
+        <tr><th>Coxa</th><td contenteditable="true" id="prega-coxa-${count}" onblur="atualizarTudo(${count})">0</td><td class="comparativo-cell" id="comp-prega-coxa-${count}">—</td></tr>
+      </tbody></table></div>
+      <h3>Anamnese<button class="btn-toggle-section" id="btn-toggle-anamnese-${count}">+ Mostrar</button></h3>
+      <div class="section-content hidden" id="anamnese-content-${count}"><div class="anamnese-container"><div class="anamnese-fields">
+        <div class="anamnese-field"><label>Motivo da consulta / Objetivos:</label><textarea rows="2" id="anamnese-motivo-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Histórico de doenças:</label><textarea rows="2" id="anamnese-doencas-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Cirurgias anteriores:</label><textarea rows="2" id="anamnese-cirurgias-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Lesões atuais ou passadas:</label><textarea rows="2" id="anamnese-lesoes-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Medicamentos em uso:</label><textarea rows="2" id="anamnese-medicamentos-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Alimentação:</label><textarea rows="2" id="anamnese-alimentacao-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Atividade física:</label><textarea rows="2" id="anamnese-atividade-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Qualidade do sono:</label><textarea rows="2" id="anamnese-sono-${count}"></textarea></div>
+        <div class="anamnese-field"><label>Nível de estresse:</label><input type="text" id="anamnese-estresse-${count}"></div>
+        <div class="anamnese-field"><label>Hábitos (tabagismo, álcool):</label><textarea rows="2" id="anamnese-habitos-${count}"></textarea></div>
+      </div></div></div>
+      <div class="assinatura" contenteditable="true" id="assinatura-${count}">Caio Macêdo – CREF 007854-G/PI</div>
+    `;
+    container.appendChild(nova);
+    setupFotoListeners(count);
+    adicionarListenersAutoSave(nova);
+    // sem autoSave()
+  }
+
+  // ========== AUTO SAVE ==========
+  let timeoutSave;
+  function autoSave(){
+    clearTimeout(timeoutSave);
+    timeoutSave = setTimeout(() => {
+      if (clienteAtual) {
+        clienteAtual.avaliacoes = coletarAvaliacoesAtuais().avaliacoes;
+        clienteAtual.ultimaAtualizacao = new Date().toISOString().split('T')[0];
+        const index = clientes.findIndex(c => c.id === clienteAtual.id);
+        if (index !== -1) clientes[index] = clienteAtual;
+        salvarTodosClientes();
+        mostrarNotificacao('💾 Auto save');
+      } else {
+        mostrarNotificacao('💾 Auto save (nenhum cliente carregado)');
+      }
+    }, 1000);
+  }
+
+  function adicionarListenersAutoSave(elemento){
+    elemento.querySelectorAll('[contenteditable="true"], textarea, input').forEach(el => {
+      el.addEventListener('input', () => {
+        autoSave();
+        const av = el.closest('.avaliacao');
+        if(av){
+          const id = av.id.split('-')[1];
+          calcularTodosComparativos();
+          atualizarClassificacoes(id);
+        }
+      });
+      el.addEventListener('blur', () => {
+        const av = el.closest('.avaliacao');
+        if(av){
+          const id = av.id.split('-')[1];
+          calcularTodosComparativos();
+          atualizarClassificacoes(id);
+        }
+      });
+    });
+  }
+
+  // ========== FUNÇÕES AUXILIARES (comparativos, classificações, PDFs) ==========
+  function extrairNumero(el) {
+    if (!el) return NaN;
+    let texto = el.textContent || el.innerText || "";
+    const match = texto.match(/(\d+[,.]?\d*)/);
+    if (match) texto = match[1];
+    const numero = texto.replace(/[^0-9.,-]/g, '').replace(',', '.');
+    return parseFloat(numero);
+  }
+
+  function getClassificacaoBadge(valor, campo) {
+    if (campo === 'peso') {
+      if (valor < 50) return 'badge-baixo|Baixo';
+      if (valor < 70) return 'badge-normal|Médio';
+      return 'badge-risco|Alto';
+    }
+    if (campo === 'imc') {
+      if (valor < 18.5) return 'badge-baixo|Abaixo';
+      if (valor < 25) return 'badge-saudavel|Saudável';
+      if (valor < 30) return 'badge-risco|Sobrepeso';
+      return 'badge-obesidade|Obesidade';
+    }
+    if (campo === 'gordura') {
+      if (valor < 12) return 'badge-otimo|Ótimo';
+      if (valor < 18) return 'badge-bom|Bom';
+      if (valor < 25) return 'badge-normal|Médio';
+      if (valor < 30) return 'badge-medio|Elevado';
+      return 'badge-obesidade|Obesidade';
+    }
+    if (campo === 'visceral') {
+      if (valor < 9) return 'badge-baixo|Baixo risco';
+      if (valor < 13) return 'badge-risco|Médio risco';
+      return 'badge-obesidade|Alto risco';
+    }
+    if (campo === 'massamuscular') {
+      if (valor < 30) return 'badge-baixo|Baixo';
+      if (valor < 45) return 'badge-normal|Médio';
+      return 'badge-otimo|Alto';
+    }
+    if (campo === 'proteina') {
+      if (valor < 14) return 'badge-baixo|Baixo';
+      if (valor < 16) return 'badge-normal|Médio';
+      return 'badge-otimo|Excelente';
+    }
+    if (campo === 'agua') {
+      if (valor < 45) return 'badge-baixo|Desidratado';
+      if (valor < 60) return 'badge-saudavel|Hidratado';
+      return 'badge-otimo|Muito hidratado';
+    }
+    if (campo === 'metabolismo') {
+      if (valor < 1200) return 'badge-baixo|Baixo';
+      if (valor < 1500) return 'badge-normal|Normal';
+      return 'badge-otimo|Alto';
+    }
+    return 'badge-normal|Médio';
+  }
+
+  function atualizarClassificacoes(avaliacaoId) {
+    const campos = [{id:'peso',campo:'peso'},{id:'imc',campo:'imc'},{id:'gordura',campo:'gordura'},{id:'visceral',campo:'visceral'},{id:'massamuscular',campo:'massamuscular'},{id:'proteina',campo:'proteina'},{id:'agua',campo:'agua'},{id:'metabolismo',campo:'metabolismo'}];
+    campos.forEach(({id,campo})=>{
+      const valorEl = document.getElementById(`${id}-${avaliacaoId}`);
+      const classEl = document.getElementById(`class-${id}-${avaliacaoId}`);
+      if(valorEl && classEl){
+        const valor = extrairNumero(valorEl);
+        if(!isNaN(valor)){
+          const [classe, texto] = getClassificacaoBadge(valor, campo).split('|');
+          classEl.className = `classificacao-badge ${classe}`;
+          classEl.textContent = texto;
+        }
+      }
+    });
+  }
+
+  function calcularTodosComparativos() {
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    for (let i = 1; i < avaliacoes.length; i++) {
+      calcularComparativo(avaliacoes[i]);
+    }
+  }
+
+  function calcularComparativo(avaliacaoAtual) {
+    const todas = document.querySelectorAll('.avaliacao');
+    const indice = Array.from(todas).indexOf(avaliacaoAtual);
+    if (indice === 0) return;
+    
+    const camposComp = ['peso', 'imc', 'gordura', 'visceral', 'massamuscular', 'proteina', 'agua', 'metabolismo'];
+    camposComp.forEach(campo => {
+      const elAtual = document.getElementById(`${campo}-${indice + 1}`);
+      const elAnterior = document.getElementById(`${campo}-${indice}`);
+      const compEl = document.getElementById(`comp-${campo}-${indice + 1}`);
+      if (compEl && elAtual && elAnterior) {
+        const valorAtual = extrairNumero(elAtual);
+        const valorAnterior = extrairNumero(elAnterior);
+        if (!isNaN(valorAtual) && !isNaN(valorAnterior)) {
+          const diff = valorAtual - valorAnterior;
+          let classe;
+          if (campo === 'gordura' || campo === 'visceral') {
+            classe = diff < 0 ? 'positivo' : (diff > 0 ? 'negativo' : 'neutro');
+          } else {
+            classe = diff > 0 ? 'positivo' : (diff < 0 ? 'negativo' : 'neutro');
+          }
+          const sinal = diff > 0 ? '+' : '';
+          compEl.innerHTML = `<span class="${classe}">${sinal}${diff.toFixed(1).replace('.', ',')}</span>`;
+        } else {
+          compEl.innerHTML = '<span class="neutro">—</span>';
+        }
+      }
+    });
+    
+    const medidas = ['peitoral', 'biceps', 'barriga', 'cintura', 'quadril', 'coxa'];
+    medidas.forEach(med => {
+      const elAtual = document.getElementById(`med-${med}-${indice + 1}`);
+      const elAnterior = document.getElementById(`med-${med}-${indice}`);
+      const compEl = document.getElementById(`comp-${med}-${indice + 1}`);
+      if (compEl && elAtual && elAnterior) {
+        let valorAtual = extrairNumero(elAtual);
+        let valorAnterior = extrairNumero(elAnterior);
+        if (med === 'biceps' || med === 'coxa') {
+          const textAtual = elAtual.textContent || '';
+          const textAnterior = elAnterior.textContent || '';
+          const matchAtual = textAtual.match(/(\d+[,.]?\d*)/);
+          const matchAnterior = textAnterior.match(/(\d+[,.]?\d*)/);
+          if (matchAtual) valorAtual = parseFloat(matchAtual[1].replace(',', '.'));
+          if (matchAnterior) valorAnterior = parseFloat(matchAnterior[1].replace(',', '.'));
+        }
+        if (!isNaN(valorAtual) && !isNaN(valorAnterior)) {
+          const diff = valorAtual - valorAnterior;
+          const classe = diff > 0 ? 'negativo' : (diff < 0 ? 'positivo' : 'neutro');
+          const sinal = diff > 0 ? '+' : '';
+          compEl.innerHTML = `<span class="${classe}">${sinal}${diff.toFixed(1).replace('.', ',')}</span>`;
+        } else {
+          compEl.innerHTML = '<span class="neutro">—</span>';
+        }
+      }
+    });
+    
+    const pregas = ['triceps', 'axilar', 'torax', 'abdominal', 'suprailiaca', 'subescapular', 'coxa'];
+    pregas.forEach(prega => {
+      const elAtual = document.getElementById(`prega-${prega}-${indice + 1}`);
+      const elAnterior = document.getElementById(`prega-${prega}-${indice}`);
+      const compEl = document.getElementById(`comp-prega-${prega}-${indice + 1}`);
+      if (compEl && elAtual && elAnterior) {
+        const valorAtual = extrairNumero(elAtual);
+        const valorAnterior = extrairNumero(elAnterior);
+        if (!isNaN(valorAtual) && !isNaN(valorAnterior)) {
+          const diff = valorAtual - valorAnterior;
+          const classe = diff > 0 ? 'negativo' : (diff < 0 ? 'positivo' : 'neutro');
+          const sinal = diff > 0 ? '+' : '';
+          compEl.innerHTML = `<span class="${classe}">${sinal}${diff.toFixed(1).replace('.', ',')}</span>`;
+        } else {
+          compEl.innerHTML = '<span class="neutro">—</span>';
+        }
+      }
+    });
+  }
+
+  // ========== PDF NORMAL ==========
+  async function gerarPDFNormal() {
+    mostrarNotificacao('📄 Gerando PDF Normal...');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const nomeCliente = document.getElementById('nome-1')?.textContent || "Cliente";
+    
+    doc.setFontSize(18);
+    doc.setTextColor(230, 57, 57);
+    doc.text('Relatório Antropométrico', 105, 20, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(0, 0, 0);
+    doc.text(nomeCliente, 105, 30, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Caio Macêdo | kaiuh100@gmail.com | @caiomacedo.personal | CREF: 007854-G/PI', 105, 38, { align: 'center' });
+    doc.text('Teresina | Telefone: (86) 98879-6410', 105, 43, { align: 'center' });
+    doc.setDrawColor(230, 57, 57);
+    doc.setLineWidth(0.3);
+    doc.line(20, 48, 190, 48);
+    
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    for(let i = 0; i < avaliacoes.length; i++){
+      if(i > 0) doc.addPage();
+      const numero = i + 1;
+      const dataAvaliacao = document.getElementById(`data-${numero}`)?.textContent || 'Data não informada';
+      
+      const altura = document.getElementById(`altura-${numero}`)?.textContent || '0';
+      const peso = document.getElementById(`peso-${numero}`)?.textContent || '0';
+      const imc = document.getElementById(`imc-${numero}`)?.textContent || '0';
+      const gordura = document.getElementById(`gordura-${numero}`)?.textContent || '0';
+      const visceral = document.getElementById(`visceral-${numero}`)?.textContent || '0';
+      const massaMuscular = document.getElementById(`massamuscular-${numero}`)?.textContent || '0';
+      const proteina = document.getElementById(`proteina-${numero}`)?.textContent || '0';
+      const agua = document.getElementById(`agua-${numero}`)?.textContent || '0';
+      const tmb = document.getElementById(`metabolismo-${numero}`)?.textContent || '0';
+      
+      let compBody = [
+        ['Data', dataAvaliacao],
+        ['Altura', `${altura} m`],
+        ['Peso', `${peso} kg`],
+        ['IMC', imc],
+        ['% Gordura', `${gordura}%`],
+        ['Gordura visceral', visceral],
+        ['Massa Muscular', `${massaMuscular} kg`],
+        ['% Proteína', `${proteina}%`],
+        ['% Água', `${agua}%`],
+        ['TMB', `${tmb} kcal`]
+      ];
+      
+      if(i > 0){
+        const numAnt = i;
+        const pesoAnt = document.getElementById(`peso-${numAnt}`)?.textContent || null;
+        const imcAnt = document.getElementById(`imc-${numAnt}`)?.textContent || null;
+        const gorduraAnt = document.getElementById(`gordura-${numAnt}`)?.textContent || null;
+        const visceralAnt = document.getElementById(`visceral-${numAnt}`)?.textContent || null;
+        const massaMuscularAnt = document.getElementById(`massamuscular-${numAnt}`)?.textContent || null;
+        const proteinaAnt = document.getElementById(`proteina-${numAnt}`)?.textContent || null;
+        const aguaAnt = document.getElementById(`agua-${numAnt}`)?.textContent || null;
+        const tmbAnt = document.getElementById(`metabolismo-${numAnt}`)?.textContent || null;
+        
+        const calcDiff = (atual, anterior) => {
+          if(atual === null || anterior === null) return '';
+          const a = parseFloat(atual.replace(',', '.'));
+          const b = parseFloat(anterior.replace(',', '.'));
+          if(isNaN(a) || isNaN(b)) return '';
+          const diff = a - b;
+          const sinal = diff > 0 ? '+' : '';
+          return `${sinal}${diff.toFixed(1).replace('.', ',')}`;
+        };
+        
+        compBody[2][2] = calcDiff(peso, pesoAnt);
+        compBody[3][2] = calcDiff(imc, imcAnt);
+        compBody[4][2] = calcDiff(gordura, gorduraAnt);
+        compBody[5][2] = calcDiff(visceral, visceralAnt);
+        compBody[6][2] = calcDiff(massaMuscular, massaMuscularAnt);
+        compBody[7][2] = calcDiff(proteina, proteinaAnt);
+        compBody[8][2] = calcDiff(agua, aguaAnt);
+        compBody[9][2] = calcDiff(tmb, tmbAnt);
+      } else {
+        for(let j = 2; j < compBody.length; j++) compBody[j][2] = '';
+      }
+      
+      const compHeader = ['', `Avaliação ${numero}`, i > 0 ? `Avaliação ${numero-1} (Diferença)` : ''];
+      doc.autoTable({
+        startY: i === 0 ? 53 : 20,
+        head: [compHeader],
+        body: compBody,
+        theme: 'grid',
+        styles: { fontSize: 7, cellPadding: 2 },
+        headStyles: { fillColor: [230, 57, 57], textColor: [255, 255, 255], fontSize: 7 },
+        columnStyles: { 0: { cellWidth: 40 }, 1: { cellWidth: 45 }, 2: { cellWidth: 55 } }
+      });
+      
+      let yAtual = doc.lastAutoTable.finalY + 4;
+      
+      const medidas = [
+        ['Peitoral', document.getElementById(`med-peitoral-${numero}`)?.textContent || '0'],
+        ['Bíceps D/E', document.getElementById(`med-biceps-${numero}`)?.textContent || '0 / 0'],
+        ['Barriga', document.getElementById(`med-barriga-${numero}`)?.textContent || '0'],
+        ['Cintura', document.getElementById(`med-cintura-${numero}`)?.textContent || '0'],
+        ['Quadril', document.getElementById(`med-quadril-${numero}`)?.textContent || '0'],
+        ['Coxa D/E', document.getElementById(`med-coxa-${numero}`)?.textContent || '0 / 0']
+      ];
+      
+      let medidasDiff = [];
+      if(i > 0){
+        const numAnt = i;
+        const peitoralAnt = document.getElementById(`med-peitoral-${numAnt}`)?.textContent || null;
+        const bicepsAnt = document.getElementById(`med-biceps-${numAnt}`)?.textContent || null;
+        const barrigaAnt = document.getElementById(`med-barriga-${numAnt}`)?.textContent || null;
+        const cinturaAnt = document.getElementById(`med-cintura-${numAnt}`)?.textContent || null;
+        const quadrilAnt = document.getElementById(`med-quadril-${numAnt}`)?.textContent || null;
+        const coxaAnt = document.getElementById(`med-coxa-${numAnt}`)?.textContent || null;
+        
+        const extrairNumero = (txt) => {
+          if(!txt) return NaN;
+          const match = txt.match(/(\d+[,.]?\d*)/);
+          if(match) return parseFloat(match[1].replace(',', '.'));
+          return NaN;
+        };
+        
+        const diffMedida = (atual, anterior) => {
+          const a = extrairNumero(atual);
+          const b = extrairNumero(anterior);
+          if(isNaN(a) || isNaN(b)) return '';
+          const diff = a - b;
+          const sinal = diff > 0 ? '+' : '';
+          return `${sinal}${diff.toFixed(1).replace('.', ',')}`;
+        };
+        
+        medidasDiff = [
+          diffMedida(medidas[0][1], peitoralAnt),
+          diffMedida(medidas[1][1], bicepsAnt),
+          diffMedida(medidas[2][1], barrigaAnt),
+          diffMedida(medidas[3][1], cinturaAnt),
+          diffMedida(medidas[4][1], quadrilAnt),
+          diffMedida(medidas[5][1], coxaAnt)
+        ];
+      } else {
+        medidasDiff = ['', '', '', '', '', ''];
+      }
+      
+      const medidasBody = medidas.map((med, idx) => [med[0], med[1], medidasDiff[idx]]);
+      doc.autoTable({
+        startY: yAtual,
+        head: [['Medidas', `Avaliação ${numero}`, i > 0 ? `Avaliação ${numero-1} (Diferença)` : '']],
+        body: medidasBody,
+        theme: 'grid',
+        styles: { fontSize: 7, cellPadding: 2 },
+        headStyles: { fillColor: [230, 57, 57], textColor: [255, 255, 255], fontSize: 7 },
+        columnStyles: { 0: { cellWidth: 40 }, 1: { cellWidth: 45 }, 2: { cellWidth: 55 } }
+      });
+      
+      yAtual = doc.lastAutoTable.finalY + 4;
+      
+      const pregas = [
+        ['Tríceps', document.getElementById(`prega-triceps-${numero}`)?.textContent || '0'],
+        ['Axilar Média', document.getElementById(`prega-axilar-${numero}`)?.textContent || '0'],
+        ['Tórax', document.getElementById(`prega-torax-${numero}`)?.textContent || '0'],
+        ['Abdominal', document.getElementById(`prega-abdominal-${numero}`)?.textContent || '0'],
+        ['Suprailíaca', document.getElementById(`prega-suprailiaca-${numero}`)?.textContent || '0'],
+        ['Subescapular', document.getElementById(`prega-subescapular-${numero}`)?.textContent || '0'],
+        ['Coxa', document.getElementById(`prega-coxa-${numero}`)?.textContent || '0']
+      ];
+      
+      let pregasDiff = [];
+      if(i > 0){
+        const numAnt = i;
+        const tricepsAnt = document.getElementById(`prega-triceps-${numAnt}`)?.textContent || null;
+        const axilarAnt = document.getElementById(`prega-axilar-${numAnt}`)?.textContent || null;
+        const toraxAnt = document.getElementById(`prega-torax-${numAnt}`)?.textContent || null;
+        const abdominalAnt = document.getElementById(`prega-abdominal-${numAnt}`)?.textContent || null;
+        const suprailiacaAnt = document.getElementById(`prega-suprailiaca-${numAnt}`)?.textContent || null;
+        const subescapularAnt = document.getElementById(`prega-subescapular-${numAnt}`)?.textContent || null;
+        const coxaAnt = document.getElementById(`prega-coxa-${numAnt}`)?.textContent || null;
+        
+        const extrairNumero = (txt) => {
+          if(!txt) return NaN;
+          const num = parseFloat(txt.replace(',', '.'));
+          return isNaN(num) ? NaN : num;
+        };
+        
+        const diffPrega = (atual, anterior) => {
+          const a = extrairNumero(atual);
+          const b = extrairNumero(anterior);
+          if(isNaN(a) || isNaN(b)) return '';
+          const diff = a - b;
+          const sinal = diff > 0 ? '+' : '';
+          return `${sinal}${diff.toFixed(1).replace('.', ',')}`;
+        };
+        
+        pregasDiff = [
+          diffPrega(pregas[0][1], tricepsAnt),
+          diffPrega(pregas[1][1], axilarAnt),
+          diffPrega(pregas[2][1], toraxAnt),
+          diffPrega(pregas[3][1], abdominalAnt),
+          diffPrega(pregas[4][1], suprailiacaAnt),
+          diffPrega(pregas[5][1], subescapularAnt),
+          diffPrega(pregas[6][1], coxaAnt)
+        ];
+      } else {
+        pregasDiff = ['', '', '', '', '', '', ''];
+      }
+      
+      const pregasBody = pregas.map((prega, idx) => [prega[0], prega[1], pregasDiff[idx]]);
+      doc.autoTable({
+        startY: yAtual,
+        head: [['Pregas Cutâneas (7 dobras)', `Avaliação ${numero}`, i > 0 ? `Avaliação ${numero-1} (Diferença)` : '']],
+        body: pregasBody,
+        theme: 'grid',
+        styles: { fontSize: 7, cellPadding: 2 },
+        headStyles: { fillColor: [230, 57, 57], textColor: [255, 255, 255], fontSize: 7 },
+        columnStyles: { 0: { cellWidth: 40 }, 1: { cellWidth: 45 }, 2: { cellWidth: 55 } }
+      });
+      
+      const yFinal = Math.max(doc.lastAutoTable.finalY + 10, doc.lastAutoTable.finalY + 20);
+      doc.setFontSize(6);
+      doc.setTextColor(100, 100, 100);
+      doc.text('________________________________________', 120, yFinal);
+      doc.text('Caio Macêdo – CREF 007854-G/PI', 130, yFinal + 4);
+      doc.setFontSize(5);
+      doc.text('Este documento é de uso exclusivo do destinatário.', 105, yFinal + 8, { align: 'center' });
+    }
+    
+    const totalPages = doc.internal.getNumberOfPages();
+    for(let i = 1; i <= totalPages; i++){
+      doc.setPage(i);
+      doc.setFontSize(6);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Página ${i} de ${totalPages}`, 105, 287, { align: 'center' });
+    }
+    doc.save(`Relatorio_Antropometrico_${nomeCliente.replace(/\s+/g, '_')}.pdf`);
+    mostrarNotificacao(`✅ PDF Normal gerado com ${avaliacoes.length} avaliações!`);
+  }
+
+  // ========== PDF POSTURAL ==========
+  async function gerarPDFPostural() {
+    mostrarNotificacao('📸 Gerando PDF Postural...');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const nomeCliente = document.getElementById('nome-1')?.textContent || "Cliente";
+    
+    doc.setFontSize(18);
+    doc.setTextColor(230, 57, 57);
+    doc.text('Relatório de Avaliação Postural', 105, 20, { align: 'center' });
+    doc.setFontSize(16);
+    doc.setTextColor(0, 0, 0);
+    doc.text(nomeCliente, 105, 30, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Caio Macêdo | kaiuh100@gmail.com | @caiomacedo.personal | CREF: 007854-G/PI', 105, 38, { align: 'center' });
+    doc.text('Teresina | Telefone: (86) 98879-6410', 105, 43, { align: 'center' });
+    doc.setDrawColor(230, 57, 57);
+    doc.setLineWidth(0.3);
+    doc.line(20, 48, 190, 48);
+    
+    const avaliacoes = document.querySelectorAll('.avaliacao');
+    for(let i = 0; i < avaliacoes.length; i++){
+      if(i > 0) doc.addPage();
+      const numero = i + 1;
+      const dataAvaliacao = document.getElementById(`data-${numero}`)?.textContent || 'Data não informada';
+      
+      doc.setFontSize(12);
+      doc.setTextColor(230, 57, 57);
+      doc.text(`Avaliação ${numero} - ${dataAvaliacao}`, 105, 55, { align: 'center' });
+      
+      const imgF = document.getElementById(`img-f${numero}`);
+      const imgL = document.getElementById(`img-l${numero}`);
+      const imgD = document.getElementById(`img-d${numero}`);
+      const temFotoF = imgF && imgF.src && !imgF.src.includes('placeholder');
+      const temFotoL = imgL && imgL.src && !imgL.src.includes('placeholder');
+      const temFotoD = imgD && imgD.src && !imgD.src.includes('placeholder');
+      
+      let yAtual = 65;
+      if(temFotoF || temFotoL || temFotoD){
+        doc.setFontSize(10);
+        doc.setTextColor(230, 57, 57);
+        doc.text('Registro Fotográfico Postural', 105, yAtual, { align: 'center' });
+        let fotoStartY = yAtual + 5;
+        let xPos = 20;
+        const fotoWidth = 55, fotoHeight = 70;
+        
+        if(temFotoF){
+          try{
+            const imgDataF = await getImageDataURL(imgF.src);
+            if(imgDataF){
+              doc.addImage(imgDataF, 'JPEG', xPos, fotoStartY, fotoWidth, fotoHeight);
+              doc.setFontSize(8);
+              doc.text('Vista Frontal', xPos + fotoWidth/2, fotoStartY + fotoHeight + 3, { align: 'center' });
+            }
+          } catch(e){}
+          xPos += fotoWidth + 8;
+        }
+        if(temFotoL){
+          try{
+            const imgDataL = await getImageDataURL(imgL.src);
+            if(imgDataL){
+              doc.addImage(imgDataL, 'JPEG', xPos, fotoStartY, fotoWidth, fotoHeight);
+              doc.setFontSize(8);
+              doc.text('Vista Lateral', xPos + fotoWidth/2, fotoStartY + fotoHeight + 3, { align: 'center' });
+            }
+          } catch(e){}
+          xPos += fotoWidth + 8;
+        }
+        if(temFotoD){
+          try{
+            const imgDataD = await getImageDataURL(imgD.src);
+            if(imgDataD){
+              doc.addImage(imgDataD, 'JPEG', xPos, fotoStartY, fotoWidth, fotoHeight);
+              doc.setFontSize(8);
+              doc.text('Vista Dorsal', xPos + fotoWidth/2, fotoStartY + fotoHeight + 3, { align: 'center' });
+            }
+          } catch(e){}
+        }
+        yAtual = fotoStartY + fotoHeight + 15;
+      } else {
+        yAtual += 15;
+      }
+      
+      const resumo = document.getElementById(`resumo-${numero}`)?.value || '';
+      let analisePostural = '';
+      if(resumo && resumo.trim() !== '') {
+        const linhas = resumo.split('\n');
+        for(let linha of linhas) {
+          if(linha.includes('AVALIAÇÃO POSTURAL') || linha.includes('POSTURAL') || linha.includes('VISTA') || linha.includes('SUGESTÕES')) {
+            analisePostural += linha + '\n';
+          }
+        }
+        if(!analisePostural && resumo.trim()) {
+          analisePostural = resumo;
+        }
+      }
+      
+      if(analisePostural && analisePostural.trim() !== '') {
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Análise Postural:', 20, yAtual);
+        const linhasAnalise = doc.splitTextToSize(analisePostural, 170);
+        doc.text(linhasAnalise, 20, yAtual + 5);
+        yAtual += 5 + (linhasAnalise.length * 4);
+      } else {
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.text('Nenhuma análise postural registrada.', 20, yAtual);
+        yAtual += 10;
+      }
+      
+      const yFinal = Math.max(yAtual + 10, doc.lastAutoTable?.finalY + 20 || yAtual + 10);
+      doc.setFontSize(6);
+      doc.setTextColor(100, 100, 100);
+      doc.text('________________________________________', 120, yFinal);
+      doc.text('Caio Macêdo – CREF 007854-G/PI', 130, yFinal + 4);
+      doc.setFontSize(5);
+      doc.text('Este documento é de uso exclusivo do destinatário.', 105, yFinal + 8, { align: 'center' });
+    }
+    
+    const totalPages = doc.internal.getNumberOfPages();
+    for(let i = 1; i <= totalPages; i++){
+      doc.setPage(i);
+      doc.setFontSize(6);
+      doc.setTextColor(150, 150, 150);
+      doc.text(`Página ${i} de ${totalPages}`, 105, 287, { align: 'center' });
+    }
+    doc.save(`Relatorio_Postural_${nomeCliente.replace(/\s+/g, '_')}.pdf`);
+    mostrarNotificacao(`✅ PDF Postural gerado com ${avaliacoes.length} avaliações!`);
+  }
+
+  function getImageDataURL(src){
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "Anonymous";
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function mostrarNotificacao(msg){
+    const old = document.querySelector('.save-notification');
+    if(old) old.remove();
+    const n = document.createElement('div');
+    n.className = 'save-notification';
+    n.textContent = msg;
+    n.style.opacity = '1';
+    document.body.appendChild(n);
+    setTimeout(() => { n.style.opacity = '0'; setTimeout(() => n.remove(), 300); }, 2000);
+  }
+
+  // ========== INICIALIZAÇÃO ==========
+  document.addEventListener('DOMContentLoaded', function(){
+    document.getElementById('fileInput').addEventListener('change', carregarArquivo);
+    inicializarBotoes();
+    carregarTodosClientes();
+    document.getElementById('buscaCliente').addEventListener('input', () => atualizarListaClientes());
+    document.querySelectorAll('.avaliacao').forEach(av => {
+      adicionarListenersAutoSave(av);
+      const id = av.id.split('-')[1];
+      setTimeout(() => {
+        atualizarClassificacoes(id);
+        calcularIMC(id);
+      }, 500);
+    });
+    setupFotoListeners(1);
+    carregarTema();
+    calcularTodosComparativos();
+  });
+</script>
+</body>
+</html>
